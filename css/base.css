@@ -1,20 +1,25 @@
 :root {
-  --bg: #f8fafc;
-  --bg-strong: #eef3f8;
-  --card: #ffffff;
-  --border: #e2e8f0;
-  --heading: #0f172a;
-  --text: #334155;
-  --muted: #64748b;
-  --nav-start: #1e293b;
-  --nav-end: #334155;
-  --footer-bg: #1e293b;
-  --footer-text: #cbd5e1;
-  --footer-heading: #f1f5f9;
-  --pill-bg: #e2e8f0;
-  --pill-text: #334155;
-  --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.08);
-  --shadow-card: 0 12px 30px rgba(15, 23, 42, 0.08);
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --bg-strong: #0f1115;
+  --card: #15181d;
+  --card-hover: #1b1f26;
+  --border: #262b33;
+  --heading: #f5f7fa;
+  --text: #d1d5db;
+  --muted: #9ca3af;
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
+  --secondary-accent: #60a5fa;
+  --nav-start: #22d3ee;
+  --nav-end: #22d3ee;
+  --footer-bg: #07080a;
+  --footer-text: #9ca3af;
+  --footer-heading: #f5f7fa;
+  --pill-bg: #1b1f26;
+  --pill-text: #d1d5db;
+  --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.45);
   --radius-lg: 1.5rem;
   --radius-md: 1rem;
   --radius-sm: 0.75rem;
@@ -46,7 +51,7 @@ body {
   left: 0;
   width: 0;
   height: 3px;
-  background: linear-gradient(90deg, #1e293b 0%, #475569 100%);
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
   z-index: 100;
 }
 
@@ -181,7 +186,7 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(30, 41, 59, 0.5);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

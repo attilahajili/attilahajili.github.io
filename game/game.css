@@ -1,13 +1,13 @@
 :root {
-  color-scheme: light;
-  --game-bg: #eef1ee;
-  --game-panel: #fbfbf8;
-  --game-panel-light: #e8ece8;
-  --game-text: #334155;
-  --game-muted: #5f6e70;
-  --game-line: #cbd3cf;
-  --game-accent: #526669;
-  --game-accent-strong: #26383e;
+  color-scheme: dark;
+  --game-bg: #0a0b0d;
+  --game-panel: #15181d;
+  --game-panel-light: #1b1f26;
+  --game-text: #d1d5db;
+  --game-muted: #9ca3af;
+  --game-line: #262b33;
+  --game-accent: #22d3ee;
+  --game-accent-strong: #67e8f9;
   --game-width: 1040px;
 }
 
@@ -25,7 +25,7 @@ body {
   margin: 0;
   color: var(--game-text);
   background:
-    radial-gradient(ellipse at 50% -20%, rgba(154, 171, 162, 0.24), transparent 55%),
+    radial-gradient(ellipse at 50% -20%, rgba(34, 211, 238, 0.08), transparent 55%),
     var(--game-bg);
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
   line-height: 1.6;
@@ -50,11 +50,11 @@ canvas:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid rgba(86, 104, 100, 0.2);
+  border-bottom: 1px solid var(--game-line);
 }
 
 .game-brand {
-  color: #23363b;
+  color: var(--game-accent);
   font-size: 1.1rem;
   font-weight: 750;
   text-decoration: none;
@@ -69,7 +69,7 @@ canvas:focus-visible {
 
 .game-header nav a,
 .game-back-link a {
-  color: #526467;
+  color: var(--game-text);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -78,14 +78,14 @@ canvas:focus-visible {
 
 .game-header nav a:hover,
 .game-back-link a:hover {
-  color: #23363b;
+  color: var(--game-accent);
 }
 
 .game-header .return-link {
   padding: 0.5rem 0.85rem;
   border: 1px solid var(--game-line);
   border-radius: 999px;
-  color: #23363b;
+  color: var(--game-text);
 }
 
 .game-main {
@@ -110,7 +110,7 @@ canvas:focus-visible {
 
 .game-intro h1 {
   margin: 0;
-  color: #23363b;
+  color: var(--game-accent);
   font-size: clamp(2rem, 5vw, 3.4rem);
   letter-spacing: -0.045em;
   line-height: 1.12;
@@ -123,10 +123,10 @@ canvas:focus-visible {
 
 .game-panel {
   overflow: hidden;
-  border: 1px solid rgba(86, 104, 100, 0.24);
+  border: 1px solid var(--game-line);
   border-radius: 1.25rem;
-  background: rgba(251, 251, 248, 0.96);
-  box-shadow: 0 24px 60px rgba(47, 61, 58, 0.12);
+  background: rgba(21, 24, 29, 0.96);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
 .game-toolbar {
@@ -145,20 +145,20 @@ canvas:focus-visible {
 
 kbd {
   padding: 0.08rem 0.34rem;
-  border: 1px solid #bac5c0;
+  border: 1px solid var(--game-line);
   border-bottom-width: 2px;
   border-radius: 0.3rem;
-  color: #25373c;
+  color: var(--game-text);
   font: inherit;
   font-size: 0.78rem;
 }
 
 .restart-button,
 .touch-controls button {
-  border: 1px solid #cbd3cf;
+  border: 1px solid var(--game-line);
   border-radius: 0.65rem;
   background: var(--game-panel-light);
-  color: #26383e;
+  color: var(--game-text);
   font: inherit;
   font-weight: 650;
   cursor: pointer;
@@ -173,7 +173,8 @@ kbd {
 .restart-button:hover,
 .touch-controls button:hover {
   transform: translateY(-1px);
-  background: #dce3df;
+  background: var(--game-accent);
+  color: #0a0b0d;
 }
 
 .game-canvas {
@@ -181,8 +182,8 @@ kbd {
   width: 100%;
   height: auto;
   aspect-ratio: 12 / 5.5;
-  border-block: 1px solid rgba(86, 104, 100, 0.18);
-  background: #d8e1de;
+  border-block: 1px solid var(--game-line);
+  background: #0f1115;
   touch-action: none;
 }
 
@@ -240,20 +241,20 @@ kbd {
 }
 
 .mission-progress li.is-current {
-  border-color: #83938c;
-  background: #e7ece8;
-  color: #26383e;
+  border-color: var(--game-accent);
+  background: var(--game-panel-light);
+  color: var(--game-accent);
 }
 
 .mission-progress li.is-complete {
-  border-color: #9aa99e;
-  background: #e4e9e3;
-  color: #26383e;
+  border-color: var(--game-accent);
+  background: var(--game-panel-light);
+  color: var(--game-text);
 }
 
 .mission-progress li.is-complete span {
-  background: #536a62;
-  color: #fff;
+  background: var(--game-accent);
+  color: #0a0b0d;
 }
 
 .game-status {
@@ -268,9 +269,9 @@ kbd {
 .milestone-panel {
   margin: 0 1rem 1rem;
   padding: 1rem 1.1rem;
-  border: 1px solid rgba(86, 104, 100, 0.2);
+  border: 1px solid var(--game-line);
   border-radius: 0.9rem;
-  background: #f0f2ed;
+  background: var(--game-panel-light);
 }
 
 .milestone-panel .game-kicker {
@@ -279,7 +280,7 @@ kbd {
 
 .milestone-panel h2 {
   margin: 0;
-  color: #26383e;
+  color: var(--game-accent);
   font-size: 1.1rem;
 }
 
@@ -296,8 +297,8 @@ kbd {
   margin-top: 0.9rem;
   padding: 0.7rem 1rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #26383e, #526669);
-  color: #fff;
+  background: linear-gradient(135deg, #22d3ee, #67e8f9);
+  color: #0a0b0d;
   font-size: 0.82rem;
   font-weight: 750;
   letter-spacing: 0.04em;
@@ -307,7 +308,7 @@ kbd {
 
 .project-portal-link:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(38, 56, 62, 0.2);
+  box-shadow: 0 8px 18px rgba(34, 211, 238, 0.16);
 }
 
 .project-portal-link[hidden] {

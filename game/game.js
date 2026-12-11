@@ -247,7 +247,7 @@
     context.save();
     context.translate(x, y);
     context.scale(scale, scale);
-    context.fillStyle = "rgba(255, 255, 255, 0.58)";
+    context.fillStyle = "rgba(209, 213, 219, 0.42)";
     context.beginPath();
     context.ellipse(0, 8, 36, 10, 0, 0, Math.PI * 2);
     context.ellipse(-18, 3, 18, 13, 0, 0, Math.PI * 2);
@@ -370,7 +370,7 @@
     context.strokeStyle = "#82949a";
     context.lineWidth = 3;
     context.strokeRect(x, y, width, height);
-    context.strokeStyle = "rgba(248, 250, 252, 0.5)";
+    context.strokeStyle = "rgba(34, 211, 238, 0.35)";
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(x + width * 0.5, y);
@@ -392,7 +392,7 @@
     context.fillRect(x, top, width, height);
     context.restore();
 
-    context.fillStyle = "rgba(255, 255, 255, 0.7)";
+    context.fillStyle = "rgba(209, 213, 219, 0.38)";
     context.fillRect(x, top, width, 9);
     context.fillStyle = "#9ca9a5";
     context.fillRect(x, top + height - 8, width, 8);
@@ -446,7 +446,7 @@
       context.fillRect(x - 4, y, 34, 8);
       context.fillStyle = "#87958f";
       context.fillRect(x - 2, world.groundY - 12, 30, 12);
-      context.fillStyle = "rgba(255,255,255,0.42)";
+      context.fillStyle = "rgba(34,211,238,0.18)";
       context.fillRect(x + 4, y + 10, 3, world.groundY - y - 25);
     });
 
@@ -523,7 +523,7 @@
       context.beginPath();
       context.arc(cx, cy, radius, 0, Math.PI * 2);
       context.fill();
-      context.fillStyle = "rgba(255, 255, 255, 0.12)";
+      context.fillStyle = "rgba(34, 211, 238, 0.12)";
       context.beginPath();
       context.arc(cx - radius * 0.25, cy - radius * 0.28, radius * 0.42, 0, Math.PI * 2);
       context.fill();
