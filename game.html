@@ -3,78 +3,106 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Explore Atilla Hajili's studies, certificates, and project work in an interactive platform game." />
+    <meta name="description" content="ADA Quest is Atilla Hajili's interactive university journey arcade game." />
     <meta name="theme-color" content="#0a0b0d" />
-    <title>Interactive Resume | Atilla Hajili</title>
+    <title>ADA Quest | Atilla Hajili</title>
     <link rel="stylesheet" href="game/game.css" />
-    <script src="game/game.js" defer></script>
   </head>
   <body>
     <header class="game-header">
       <a class="game-brand" href="index.html">Atilla Hajili</a>
-      <nav aria-label="Main site links">
-        <a href="about.html">About</a>
+      <nav aria-label="Game and main site links">
+        <a href="index.html">Website</a>
         <a href="projects.html">Projects</a>
-        <a class="return-link" href="index.html">Back to website</a>
+        <a class="return-link" href="index.html">Back to my website</a>
       </nav>
     </header>
 
     <main class="game-main">
-      <section class="game-intro" aria-labelledby="game-title">
-        <p class="game-kicker">INTERACTIVE RESUME</p>
-        <h1 id="game-title">My University Journey</h1>
-        <p>Explore six parts of my university life. Move with <kbd>A</kbd>/<kbd>D</kbd> or the arrow keys, jump with <kbd>W</kbd>, <kbd>↑</kbd>, or <kbd>Space</kbd>, and interact with <kbd>E</kbd>.</p>
+      <section class="game-layout" aria-label="ADA Quest arcade game">
+        <div class="arena-column">
+          <div class="game-toolbar">
+            <div>
+              <p class="game-kicker" id="chapter-kicker">ADA QUEST</p>
+              <h1 id="chapter-title">The University Journey</h1>
+            </div>
+            <div class="toolbar-actions">
+              <button id="easy-toggle" type="button" aria-pressed="false">Easy: Off</button>
+              <button id="mute-toggle" type="button" aria-pressed="false">Sound: On</button>
+              <button id="chapter-log-button" type="button">Chapter Log</button>
+              <button id="reset-button" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="arena-wrap">
+            <canvas
+              id="quest-canvas"
+              width="960"
+              height="540"
+              tabindex="0"
+              aria-label="ADA Quest fighting game. Use A and D or arrow keys to move, Space to attack, E for special, S or Down to block, and K or double-tap back to dodge."
+            ></canvas>
+
+            <div class="game-overlay" id="game-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+              <p class="game-kicker" id="overlay-kicker">ADA QUEST</p>
+              <h2 id="overlay-title">Your University Journey</h2>
+              <p id="overlay-text">Fight through seven chapters and learn the story behind the journey.</p>
+              <div class="overlay-actions">
+                <button id="start-button" type="button">Start Chapter 1</button>
+                <button id="chapter-select-button" type="button">Choose Chapter</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="touch-controls" aria-label="Touch controls">
+            <button type="button" data-control="left" aria-label="Move left">←</button>
+            <button type="button" data-control="right" aria-label="Move right">→</button>
+            <button type="button" data-control="run" aria-label="Run">Run</button>
+            <button type="button" data-control="attack" aria-label="Attack">Attack</button>
+            <button type="button" data-control="block" aria-label="Block">Block</button>
+            <button type="button" data-control="special" aria-label="Special">Special</button>
+            <button type="button" data-control="dodge" aria-label="Dodge">Dodge</button>
+          </div>
+
+          <div class="controls-help">
+            <span><kbd>A</kbd>/<kbd>D</kbd> move</span>
+            <span><kbd>Shift</kbd> run</span>
+            <span><kbd>Space</kbd> chain</span>
+            <span><kbd>E</kbd> special</span>
+            <span><kbd>S</kbd> block</span>
+            <span><kbd>K</kbd> dodge</span>
+          </div>
+        </div>
+
+        <aside class="story-panel" aria-live="polite">
+          <p class="game-kicker">CHAPTER STORY</p>
+          <h2 id="story-title">The Beginning</h2>
+          <p class="milestone" id="story-milestone">ADA University admission</p>
+          <div class="story-text" id="story-text"></div>
+          <button class="text-button" id="skip-text-button" type="button">Skip text</button>
+          <div class="story-progress" aria-label="Chapter progress">
+            <span id="story-progress-bar"></span>
+          </div>
+          <p class="achievement" id="achievement-text"></p>
+          <div class="xp-line"><span>XP</span><strong id="xp-value">0</strong></div>
+          <div class="journey-progress" aria-label="Journey progress">
+            <span id="journey-progress-bar"></span>
+          </div>
+        </aside>
       </section>
 
-      <section class="game-panel" aria-label="Interactive resume game">
-        <div class="game-toolbar">
-          <p class="game-instructions" id="game-instructions">
-            Find each checkpoint and press <kbd>E</kbd> to complete its mission. On a phone, use the on-screen controls.
-          </p>
-          <button class="restart-button" type="button" id="restart-game">Restart</button>
-        </div>
-
-        <canvas
-          id="resume-game"
-          class="game-canvas"
-          width="960"
-          height="440"
-          aria-label="University journey platform game. Use arrow keys or A and D to move, Space or Up to jump, and E to interact."
-          aria-describedby="game-instructions game-status"
-          tabindex="0"
-        ></canvas>
-
-        <ol class="mission-progress" id="mission-progress" aria-label="Mission progress">
-          <li data-mission="0"><span>1</span> ADA Journey</li>
-          <li data-mission="1"><span>2</span> Projects</li>
-          <li data-mission="2"><span>3</span> Sports Club</li>
-          <li data-mission="3"><span>4</span> MUN</li>
-          <li data-mission="4"><span>5</span> Technology</li>
-          <li data-mission="5"><span>6</span> My Future</li>
-        </ol>
-
-        <div class="touch-controls" aria-label="Touch controls">
-          <button type="button" data-control="left" aria-label="Move left">←</button>
-          <button type="button" data-control="right" aria-label="Move right">→</button>
-          <button type="button" data-control="jump" aria-label="Jump">Jump</button>
-          <button type="button" id="interact-button" hidden>Interact</button>
-        </div>
-
-        <div class="game-status" id="game-status" role="status" aria-live="polite">
-          Welcome! Explore the campus and approach a mission checkpoint.
-        </div>
-
-        <div class="milestone-panel" id="milestone-panel" aria-live="polite">
-          <p class="game-kicker">CURRENT MISSION</p>
-          <h2 id="milestone-title">Mission 1: My ADA University Journey</h2>
-          <p id="milestone-description">Enter the campus and begin exploring student life. Approach a checkpoint and press E to interact.</p>
-          <a class="project-portal-link" id="project-portal-link" href="projects.html" hidden>
-            EXPLORE MY PROJECTS <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </section>
-
-      <p class="game-back-link"><a href="about.html">← Return to my About page</a></p>
+      <dialog id="chapter-dialog" aria-labelledby="chapter-dialog-title">
+        <form method="dialog">
+          <div class="dialog-heading">
+            <div>
+              <p class="game-kicker">UNLOCKED JOURNEY</p>
+              <h2 id="chapter-dialog-title">Chapter Log</h2>
+            </div>
+            <button type="submit" aria-label="Close chapter log">×</button>
+          </div>
+          <div id="chapter-log" class="chapter-log"></div>
+        </form>
+      </dialog>
     </main>
   </body>
 </html>
