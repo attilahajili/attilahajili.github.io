@@ -10,7 +10,7 @@ The website is designed to introduce Atilla, share his interests, show his work,
 
 - Home — introductory profile section with a profile photo, personal summary, and calls to view the work or learn more.
 - About — background, qualifications, and interests.
-- Projects — project showcase with Project 1 and project card structure ready for future additions.
+- Projects — project showcase with Project 1: Logic Gates, Project 2: Hour of Code, and Project 3: Robotics.
 - Contact — GitHub call-to-action page.
 
 ## Folder structure
@@ -44,13 +44,7 @@ This site is designed to be hosted on GitHub Pages from the repository root. Aft
 
 ## Still to do
 
-- [ ] Finish and add Project 2: Hour of Code
-- [ ] Finish and add Project 3: Robotics
-- [ ] Update project cards when those projects are complete
 - [ ] Push the final repository to GitHub
 - [ ] Enable GitHub Pages and verify the live site
 - [ ] Keep the README updated as the project evolves
 
-## Deadline
-
-Project 2 and Project 3 are still to be completed and should be finalized by 12/12/2026.
