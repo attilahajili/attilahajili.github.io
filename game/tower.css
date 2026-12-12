@@ -12,7 +12,7 @@
 
 * { box-sizing: border-box; }
 
-body {
+body.tower-page {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
@@ -24,11 +24,11 @@ body {
   line-height: 1.55;
 }
 
-a { color: inherit; }
+.tower-shell a { color: inherit; }
 
-a:focus-visible,
-button:focus-visible,
-canvas:focus-visible {
+.tower-shell a:focus-visible,
+.tower-shell button:focus-visible,
+.tower-shell canvas:focus-visible {
   outline: 3px solid var(--tower-cyan);
   outline-offset: 3px;
 }
@@ -78,6 +78,13 @@ canvas:focus-visible {
 }
 
 .tower-main { padding: clamp(1.25rem, 3vw, 2.7rem) 0 4rem; }
+
+.tower-story-heading {
+  margin: 0 0 1.25rem;
+  color: #f5f7fa;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  letter-spacing: -0.035em;
+}
 
 .tower-shell {
   position: relative;
@@ -373,7 +380,7 @@ canvas:focus-visible {
   font-size: 0.75rem;
 }
 
-kbd {
+.tower-shell kbd {
   padding: 0.1rem 0.35rem;
   border: 1px solid var(--tower-line);
   border-bottom-width: 2px;
@@ -402,9 +409,12 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  body.tower-page *,
+  body.tower-page *::before,
+  body.tower-page *::after,
+  .tower-embed *,
+  .tower-embed *::before,
+  .tower-embed *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
