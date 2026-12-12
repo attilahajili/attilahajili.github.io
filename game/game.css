@@ -151,6 +151,15 @@ button:hover {
   color: var(--game-accent);
 }
 
+button:disabled,
+button:disabled:hover {
+  transform: none;
+  cursor: not-allowed;
+  border-color: var(--game-line);
+  color: var(--game-muted);
+  opacity: 0.65;
+}
+
 .toolbar-actions button {
   min-height: 2.45rem;
   padding: 0.45rem 0.7rem;

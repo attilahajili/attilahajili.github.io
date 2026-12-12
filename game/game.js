@@ -22,6 +22,7 @@
   const xpValue = document.querySelector("#xp-value");
   const easyToggle = document.querySelector("#easy-toggle");
   const muteToggle = document.querySelector("#mute-toggle");
+  const pauseToggle = document.querySelector("#pause-toggle");
   const settingsToggle = document.querySelector("#settings-toggle");
   const audioSettings = document.querySelector("#audio-settings");
   const musicVolume = document.querySelector("#music-volume");
@@ -219,6 +220,7 @@
     shake: 0,
     losses: 0,
     paused: false,
+    manualPaused: false,
     slowTimer: 0,
     projectiles: [],
     damageNumbers: [],
@@ -430,14 +432,24 @@
     setStoryChapter(index);
     resetFighters();
     state.phase = "intro";
+    state.manualPaused = false;
+    state.paused = false;
     state.introTimer = 180;
     state.fightIntro = "3";
+    pauseToggle.disabled = false;
+    pauseToggle.textContent = "Pause";
+    pauseToggle.setAttribute("aria-pressed", "false");
     overlay.classList.add("is-hidden");
     canvas.focus();
   }
 
   function showMenu() {
     state.phase = "menu";
+    state.manualPaused = false;
+    state.paused = false;
+    pauseToggle.disabled = true;
+    pauseToggle.textContent = "Pause";
+    pauseToggle.setAttribute("aria-pressed", "false");
     startMusicTheme(-1);
     overlayKicker.textContent = "ADA QUEST";
     overlayTitle.textContent = "Your University Journey";
@@ -459,6 +471,9 @@
 
   function showChapterComplete() {
     state.phase = "complete";
+    pauseToggle.disabled = true;
+    pauseToggle.textContent = "Pause";
+    pauseToggle.setAttribute("aria-pressed", "false");
     playVictoryJingle();
     const chapter = chapters[state.chapter];
     if (!save.completed.includes(state.chapter)) {
@@ -483,6 +498,9 @@
   function showLoss() {
     state.losses += 1;
     state.phase = "loss";
+    pauseToggle.disabled = true;
+    pauseToggle.textContent = "Pause";
+    pauseToggle.setAttribute("aria-pressed", "false");
     overlayKicker.textContent = "BOSS VICTORY";
     overlayTitle.textContent = "The challenge stands";
     overlayText.textContent = state.losses >= 2
@@ -919,8 +937,34 @@
     }
   }
 
+  function toggleGamePause() {
+    if (state.phase !== "fight" && state.phase !== "intro") return;
+    state.manualPaused = !state.manualPaused;
+    state.accumulator = 0;
+    keys.clear();
+    touch.left = false;
+    touch.right = false;
+    touch.run = false;
+    touch.block = false;
+    player.blockTimer = 0;
+    pauseToggle.textContent = state.manualPaused ? "Resume" : "Pause";
+    pauseToggle.setAttribute("aria-pressed", String(state.manualPaused));
+    if (state.manualPaused) {
+      overlayKicker.textContent = "GAME PAUSED";
+      overlayTitle.textContent = "Take a break";
+      overlayText.textContent = "Your chapter and progress are waiting.";
+      startButton.textContent = "Resume";
+      chapterSelectButton.hidden = true;
+      overlay.classList.remove("is-hidden");
+    } else {
+      overlay.classList.add("is-hidden");
+      canvas.focus();
+    }
+    setAudioPaused(document.hidden || chapterDialog.open || state.manualPaused);
+  }
+
   function setAttack(type) {
-    if (state.phase !== "fight" || player.hurtTimer > 0 || player.dodgeTimer > 0) return;
+    if (state.phase !== "fight" || state.paused || state.manualPaused || player.hurtTimer > 0 || player.dodgeTimer > 0) return;
     if (player.attackTimer > 0) {
       if (state.attackWindow > 0 && state.attackChain < 3) {
         state.attackChain += 1;
@@ -962,13 +1006,13 @@
   }
 
   function startBlock(active) {
-    if (state.phase !== "fight") return;
+    if (state.phase !== "fight" || state.paused || state.manualPaused) return;
     player.blockTimer = active ? 1 : 0;
     if (active && player.state !== "hurt" && player.attackTimer <= 0) player.state = "block";
   }
 
   function dodge() {
-    if (state.phase !== "fight" || player.dodgeTimer > 0 || player.hurtTimer > 0) return;
+    if (state.phase !== "fight" || state.paused || state.manualPaused || player.dodgeTimer > 0 || player.hurtTimer > 0) return;
     player.dodgeTimer = 24;
     player.invulnerable = 28;
     player.state = "dodge";
@@ -1730,6 +1774,10 @@
 
   function keyDown(event) {
     if (["ArrowLeft", "ArrowRight", "ArrowDown", "Space"].includes(event.code)) event.preventDefault();
+    if (state.paused || state.manualPaused) {
+      if (event.code === "Escape" && state.manualPaused) toggleGamePause();
+      return;
+    }
     keys.add(event.code);
     ensureAudio();
 
@@ -1799,19 +1847,26 @@
     touch.block = false;
   });
   document.addEventListener("visibilitychange", () => {
-    setAudioPaused(document.hidden || chapterDialog.open);
+    setAudioPaused(document.hidden || chapterDialog.open || state.manualPaused);
     state.accumulator = 0;
   });
   window.addEventListener("resize", resizeCanvas);
   chapterDialog.addEventListener("close", () => {
     state.accumulator = 0;
-    if (!document.hidden) setAudioPaused(false);
+    setAudioPaused(document.hidden || state.manualPaused);
   });
 
   startButton.addEventListener("click", () => {
     ensureAudio();
     playSound("ui");
-    if (state.phase === "menu") startChapter(save.unlocked);
+    if (state.manualPaused) {
+      state.manualPaused = false;
+      pauseToggle.textContent = "Pause";
+      pauseToggle.setAttribute("aria-pressed", "false");
+      overlay.classList.add("is-hidden");
+      setAudioPaused(document.hidden || chapterDialog.open);
+      canvas.focus();
+    } else if (state.phase === "menu") startChapter(save.unlocked);
     else if (state.phase === "select") showMenu();
     else if (state.phase === "complete") {
       if (state.chapter === 6) showMenu();
@@ -1840,6 +1895,7 @@
     if (state.phase === "menu") {
       renderChapterLog();
       chapterDialog.showModal();
+      setAudioPaused(true);
     } else if (state.phase === "loss") {
       startEasyMode();
       resetFighters();
@@ -1851,6 +1907,10 @@
   });
 
   easyToggle.addEventListener("click", toggleEasy);
+  pauseToggle.addEventListener("click", () => {
+    ensureAudio();
+    toggleGamePause();
+  });
   muteToggle.addEventListener("change", () => {
     ensureAudio();
     toggleMute();
@@ -1876,6 +1936,7 @@
     ensureAudio();
     renderChapterLog();
     chapterDialog.showModal();
+    setAudioPaused(true);
   });
 
   easyToggle.textContent = `Easy: ${save.easy ? "On" : "Off"}`;
