@@ -209,6 +209,60 @@ canvas:focus-visible {
   font-size: 0.9rem;
 }
 
+.tower-actions {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.tower-project-link {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--tower-line);
+  border-radius: 0.6rem;
+  background: #0c0f16;
+}
+
+.tower-project-link img {
+  display: block;
+  width: 100%;
+  max-height: 120px;
+  object-fit: cover;
+}
+
+.tower-project-link figcaption {
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.tower-project-link a {
+  color: var(--tower-cyan);
+  text-underline-offset: 0.2em;
+}
+
+.tower-portal-link {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--tower-magenta);
+  border-radius: 0.6rem;
+  background: rgba(232, 121, 249, 0.14);
+  color: #f7e8ff;
+  font-size: 0.8rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tower-portal-link:hover {
+  background: rgba(232, 121, 249, 0.25);
+  box-shadow: 0 0 22px rgba(232, 121, 249, 0.2);
+}
+
 .tower-panel .tower-achievement {
   margin-top: 2rem;
   padding-top: 0.85rem;
