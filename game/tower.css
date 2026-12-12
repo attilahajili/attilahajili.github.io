@@ -271,6 +271,74 @@ canvas:focus-visible {
   font-size: 0.8rem;
 }
 
+.tower-completion {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  border-radius: 0.55rem;
+  color: var(--tower-cyan) !important;
+  font-weight: 850;
+  text-align: center;
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+}
+
+.tower-map {
+  margin-top: 1.15rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--tower-line);
+}
+
+.tower-map h3 {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 0.88rem;
+}
+
+.tower-map ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0 0.85rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tower-map li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--tower-muted);
+  font-size: 0.76rem;
+}
+
+.tower-map li.is-visited {
+  color: var(--tower-cyan);
+}
+
+.tower-map li span:last-child {
+  flex: 0 0 auto;
+  color: var(--tower-magenta);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.tower-map button {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--tower-line);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--tower-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tower-map button:hover {
+  border-color: var(--tower-magenta);
+  color: var(--tower-magenta);
+}
+
 .tower-controls {
   display: flex;
   flex-wrap: wrap;

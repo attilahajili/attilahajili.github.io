@@ -89,6 +89,10 @@ function drawHair(context, sway) {
 }
 
 export function drawAdaTowerPlayer(context, player, time, reducedMotion) {
+  const isSecurityUniform = player.outfit === "security";
+  const jacket = isSecurityUniform ? "#293747" : JACKET;
+  const jacketShadow = isSecurityUniform ? "#17232f" : JACKET_SHADOW;
+  const jacketAccent = isSecurityUniform ? "#e879f9" : CYAN;
   const walking = player.state === "walk";
   const cycle = reducedMotion || !walking ? 0 : Math.sin(time / 75) * 5;
   const breathing = reducedMotion ? 0 : Math.sin(time / 330) * 1.1;
@@ -125,7 +129,7 @@ export function drawAdaTowerPlayer(context, player, time, reducedMotion) {
   context.quadraticCurveTo(0, -34, -19, -39);
   context.closePath();
   context.fill();
-  context.fillStyle = JACKET;
+  context.fillStyle = jacket;
   context.beginPath();
   context.moveTo(-13, -72 + breathing);
   context.quadraticCurveTo(-2, -77 + breathing, 0, -70 + breathing);
@@ -134,7 +138,7 @@ export function drawAdaTowerPlayer(context, player, time, reducedMotion) {
   context.quadraticCurveTo(0, -37, -16, -42);
   context.closePath();
   context.fill();
-  context.fillStyle = JACKET_SHADOW;
+  context.fillStyle = jacketShadow;
   context.beginPath();
   context.moveTo(0, -69 + breathing);
   context.lineTo(12, -72 + breathing);
@@ -142,7 +146,7 @@ export function drawAdaTowerPlayer(context, player, time, reducedMotion) {
   context.lineTo(0, -40);
   context.closePath();
   context.fill();
-  context.strokeStyle = CYAN;
+  context.strokeStyle = jacketAccent;
   context.lineWidth = 1.6;
   context.beginPath();
   context.moveTo(-12, -58);
@@ -150,9 +154,16 @@ export function drawAdaTowerPlayer(context, player, time, reducedMotion) {
   context.moveTo(12, -58);
   context.lineTo(15, -44);
   context.stroke();
+  if (isSecurityUniform) {
+    context.fillStyle = "#e5e7eb";
+    context.fillRect(3, -64 + breathing, 8, 6);
+    context.fillStyle = jacketAccent;
+    context.fillRect(-18, -55, 10, 4);
+    context.fillRect(8, -55, 10, 4);
+  }
 
-  strokeSegment(context, [[-13, -66], [-20 - cycle * 0.35, -51], [-20 - cycle * 0.5, -43]], JACKET, 6);
-  strokeSegment(context, [[13, -66], [20 + cycle * 0.35, -51], [20 + cycle * 0.5, -43]], JACKET, 6);
+  strokeSegment(context, [[-13, -66], [-20 - cycle * 0.35, -51], [-20 - cycle * 0.5, -43]], jacket, 6);
+  strokeSegment(context, [[13, -66], [20 + cycle * 0.35, -51], [20 + cycle * 0.5, -43]], jacket, 6);
   context.fillStyle = SKIN;
   context.beginPath();
   context.arc(-20 - cycle * 0.5, -42, 4, 0, Math.PI * 2);

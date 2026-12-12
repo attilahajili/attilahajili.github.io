@@ -50,6 +50,59 @@ const projects = [
     video: "https://youtu.be/S5ziIh-250M"
   }
 ];
+const rooms = {
+  lobby: {
+    title: "Lobby / Who I Am",
+    story: "I'm Atilla Hajili, a Mathematics student at ADA University. I enjoy game development, cybersecurity, chess, and reading.",
+    achievement: "Mathematics · ADA University",
+    terminals: [{ x: 480, label: "PROFILE" }]
+  },
+  education: {
+    title: "Education Room",
+    story: "I study Mathematics at ADA University. I built this website for SITE 1101 using Git and GitHub.",
+    achievement: "SITE 1101 · Git · GitHub",
+    terminals: [{ x: 680, label: "COURSE NOTES" }]
+  },
+  skills: {
+    title: "Skills Lab",
+    story: "In 2020, I earned certificates in web design, web development, and Python / Python Turtle. I took part in Code Fest 2024 and finished in 4th place.",
+    achievement: "Code Fest 2024 · 4th place",
+    terminals: [{ x: 480, label: "CERTIFICATES" }]
+  },
+  clubs: {
+    title: "Clubs Room",
+    terminals: [
+      {
+        x: 270,
+        label: "SPORTS CLUB",
+        title: "Sports Club Security",
+        story: "I was part of the sports club security team and helped manage crowds during football games. The experience involved responsibility, teamwork, communication, and working under pressure.",
+        achievement: "Responsibility · teamwork · communication · working under pressure"
+      },
+      {
+        x: 700,
+        label: "MUN CLUB",
+        title: "MUN Club",
+        story: "I participated in the MUN club. It involved public speaking, research, diplomacy, critical thinking, and understanding international affairs.",
+        achievement: "Public speaking · research · diplomacy · critical thinking · international affairs"
+      }
+    ]
+  },
+  interests: {
+    title: "Interests Room",
+    story: "I enjoy game development and cybersecurity. I also enjoy chess and reading.",
+    achievement: "Game development · cybersecurity · chess · reading",
+    terminals: [{ x: 480, label: "INTERESTS" }]
+  }
+};
+const roomDirectory = [
+  { id: "lobby", title: "Lobby / Who I Am" },
+  { id: "education", title: "Education Room" },
+  { id: "skills", title: "Skills Lab" },
+  { id: "projects", title: "Projects Room" },
+  { id: "clubs", title: "Clubs Room" },
+  { id: "interests", title: "Interests Room" }
+];
 const projectImages = projects.map((project) => {
   const image = new Image();
   image.src = project.image;
@@ -80,6 +133,7 @@ const player = {
 
 const input = { left: false, right: false, jump: false };
 const SESSION_KEY = "ada-tower-session-v1";
+const PROGRESS_KEY = "ada-tower-visited-v1";
 let active = false;
 let lastFrame = 0;
 let animationFrame = 0;
@@ -87,6 +141,7 @@ let elapsed = 0;
 let currentRoom = "hub";
 let hubReturn = null;
 let statusMessageUntil = 0;
+const visitedRooms = new Set();
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -181,7 +236,7 @@ function drawDoors() {
     const floorY = FLOOR_HEIGHTS[door.floor];
     const isNear = Math.abs(player.x + player.width / 2 - (door.x + 31)) < 70
       && Math.abs(player.y + player.height - floorY) < 30;
-    const isOpen = door.id === "projects";
+    const isOpen = true;
     context.fillStyle = "#11151f";
     context.fillRect(door.x, floorY - 74, 62, 74);
     context.strokeStyle = isNear && isOpen ? "#22d3ee" : isOpen ? "#e879f9" : "#51465a";
@@ -316,10 +371,220 @@ function drawProjectRoom() {
   }
 }
 
+function drawStoryRoom(roomId) {
+  const palettes = {
+    lobby: ["#151a2a", "#102831", "#22d3ee"],
+    education: ["#18202b", "#142a30", "#22d3ee"],
+    skills: ["#17172a", "#242039", "#e879f9"],
+    clubs: ["#16211e", "#24202a", "#22d3ee"],
+    interests: ["#1d1928", "#222231", "#e879f9"]
+  };
+  const [upper, lower, accent] = palettes[roomId];
+  const backdrop = context.createLinearGradient(0, 0, 0, HEIGHT);
+  backdrop.addColorStop(0, upper);
+  backdrop.addColorStop(1, lower);
+  context.fillStyle = backdrop;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+
+  context.fillStyle = "rgba(255, 255, 255, 0.025)";
+  for (let x = 35; x < WIDTH; x += 92) context.fillRect(x, 35, 2, 420);
+  context.fillStyle = accent;
+  context.globalAlpha = 0.32;
+  context.fillRect(0, 210, WIDTH, 2);
+  context.globalAlpha = 1;
+
+  if (roomId === "lobby") {
+    context.fillStyle = "#080d17";
+    context.fillRect(90, 60, 780, 260);
+    for (let x = 125; x < 850; x += 90) {
+      context.strokeStyle = "rgba(34, 211, 238, 0.4)";
+      context.lineWidth = 2;
+      context.strokeRect(x, 75, 58, 230);
+      context.fillStyle = "rgba(34, 211, 238, 0.12)";
+      context.fillRect(x + 5, 80, 48, 220);
+      context.fillStyle = "rgba(232, 121, 249, 0.55)";
+      context.fillRect(x + 13, 135 + (x % 60), 5, 15);
+      context.fillRect(x + 34, 180, 5, 18);
+    }
+    context.fillStyle = "#e9faff";
+    context.font = "800 16px Inter, sans-serif";
+    context.textAlign = "center";
+    context.fillText("ADA TOWER  /  LOBBY", WIDTH / 2, 42);
+  } else if (roomId === "education") {
+    context.fillStyle = "#081217";
+    context.fillRect(270, 75, 420, 160);
+    context.strokeStyle = "rgba(34, 211, 238, 0.7)";
+    context.lineWidth = 3;
+    context.strokeRect(270, 75, 420, 160);
+    context.fillStyle = "#c8f7ff";
+    context.font = "700 20px Inter, sans-serif";
+    context.textAlign = "center";
+    context.fillText("MATHEMATICS", 480, 148);
+    context.fillStyle = "#53606c";
+    for (let x = 110; x < 850; x += 245) {
+      context.fillRect(x, 326, 170, 15);
+      context.fillRect(x + 12, 341, 8, 48);
+      context.fillRect(x + 150, 341, 8, 48);
+      context.fillStyle = "rgba(34, 211, 238, 0.55)";
+      context.fillRect(x + 20, 320, 36, 3);
+      context.fillStyle = "#53606c";
+    }
+  } else if (roomId === "skills") {
+    [60, 790].forEach((x) => {
+      context.fillStyle = "#0a1018";
+      context.fillRect(x, 78, 100, 350);
+      context.strokeStyle = "rgba(232, 121, 249, 0.6)";
+      context.lineWidth = 2;
+      context.strokeRect(x, 78, 100, 350);
+      for (let row = 0; row < 7; row += 1) {
+        context.fillStyle = row % 2 ? "#242638" : "#1b2631";
+        context.fillRect(x + 10, 95 + row * 45, 80, 34);
+        context.fillStyle = "#22d3ee";
+        context.fillRect(x + 18, 105 + row * 45, 5, 4);
+        context.fillStyle = "#e879f9";
+        context.fillRect(x + 29, 105 + row * 45, 5, 4);
+      }
+    });
+    context.fillStyle = "#e4d8ff";
+    context.font = "800 17px Inter, sans-serif";
+    context.textAlign = "center";
+    context.fillText("LEARNING LAB", WIDTH / 2, 105);
+    context.fillStyle = "rgba(34, 211, 238, 0.15)";
+    context.fillRect(260, 145, 440, 96);
+    context.fillStyle = "#c9f8ff";
+    context.font = "14px monospace";
+    context.fillText("HTML  /  PYTHON  /  IDEAS", WIDTH / 2, 198);
+  } else if (roomId === "clubs") {
+    context.fillStyle = "#0c1314";
+    context.fillRect(24, 70, 418, 286);
+    context.fillStyle = "#28333a";
+    for (let row = 0; row < 4; row += 1) {
+      context.fillRect(30, 91 + row * 39, 405, 8);
+      for (let x = 43; x < 425; x += 25) {
+        context.fillStyle = (x + row) % 2 ? "#e879f9" : "#22d3ee";
+        context.beginPath();
+        context.arc(x, 82 + row * 39, 4, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.fillStyle = "#28333a";
+    }
+    context.fillStyle = "#21483c";
+    context.fillRect(36, 252, 390, 95);
+    context.strokeStyle = "#b7dbc6";
+    context.lineWidth = 2;
+    context.strokeRect(36, 252, 390, 95);
+    context.beginPath();
+    context.moveTo(231, 252);
+    context.lineTo(231, 347);
+    context.stroke();
+    context.beginPath();
+    context.arc(231, 300, 24, 0, Math.PI * 2);
+    context.stroke();
+
+    context.fillStyle = "#151526";
+    context.fillRect(510, 100, 410, 250);
+    context.fillStyle = "#312b3a";
+    context.fillRect(535, 260, 360, 28);
+    for (let x = 560; x < 880; x += 95) {
+      context.fillRect(x, 289, 8, 45);
+      context.fillStyle = "#e5dbe8";
+      context.beginPath();
+      context.arc(x + 4, 244, 13, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "#e879f9";
+      context.fillRect(x - 10, 265, 28, 4);
+    }
+    context.fillStyle = "#22d3ee";
+    context.fillRect(705, 177, 24, 37);
+    context.fillStyle = "#e879f9";
+    context.fillRect(748, 177, 24, 37);
+    context.fillStyle = "#f4efff";
+    context.font = "700 11px Inter, sans-serif";
+    context.textAlign = "center";
+    context.fillText("CONFERENCE", 710, 156);
+  } else if (roomId === "interests") {
+    [55, 780].forEach((x) => {
+      context.fillStyle = "#171522";
+      context.fillRect(x, 80, 120, 330);
+      context.strokeStyle = "rgba(232, 121, 249, 0.55)";
+      context.strokeRect(x, 80, 120, 330);
+      for (let row = 0; row < 5; row += 1) {
+        context.fillStyle = "#393149";
+        context.fillRect(x + 10, 105 + row * 57, 100, 4);
+        context.fillStyle = row % 2 ? "#22d3ee" : "#e879f9";
+        for (let book = 0; book < 4; book += 1) {
+          context.fillRect(x + 15 + book * 22, 75 + row * 57, 15, 30);
+        }
+      }
+    });
+    const square = 30;
+    const boardX = 376;
+    const boardY = 225;
+    for (let row = 0; row < 5; row += 1) {
+      for (let col = 0; col < 5; col += 1) {
+        context.fillStyle = (row + col) % 2 ? "#252634" : "#7a7690";
+        context.fillRect(boardX + col * square, boardY + row * square, square, square);
+        if ((row + col) % 3 === 0) {
+          context.fillStyle = row % 2 ? "#e879f9" : "#22d3ee";
+          context.beginPath();
+          context.arc(boardX + col * square + square / 2, boardY + row * square + square / 2, 7, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+    }
+  }
+
+  context.fillStyle = "#191c27";
+  context.fillRect(0, FLOOR_HEIGHTS[0], WIDTH, HEIGHT - FLOOR_HEIGHTS[0]);
+  context.fillStyle = "rgba(34, 211, 238, 0.5)";
+  context.fillRect(0, FLOOR_HEIGHTS[0], WIDTH, 2);
+
+  const room = rooms[roomId];
+  room.terminals.forEach((terminal) => {
+    const x = terminal.x - 47;
+    context.fillStyle = "#111723";
+    context.fillRect(x, 340, 94, 106);
+    context.fillStyle = "rgba(34, 211, 238, 0.12)";
+    context.fillRect(x + 6, 346, 82, 62);
+    context.strokeStyle = accent;
+    context.lineWidth = 2;
+    context.strokeRect(x + 5, 345, 84, 64);
+    context.fillStyle = "#e9faff";
+    context.font = "700 8px Inter, sans-serif";
+    context.textAlign = "center";
+    context.fillText(terminal.label, terminal.x, 383);
+    context.fillStyle = accent;
+    context.fillRect(x + 24, 418, 46, 3);
+    const nearby = Math.abs(player.x + player.width / 2 - terminal.x) < 82
+      && Math.abs(player.y + player.height - FLOOR_HEIGHTS[0]) < 30;
+    if (nearby) {
+      context.fillStyle = "#fff";
+      context.font = "700 11px Inter, sans-serif";
+      context.fillText("E  INTERACT", terminal.x, 326);
+    }
+  });
+
+  context.fillStyle = "#10151d";
+  context.fillRect(18, 406, 52, 74);
+  context.strokeStyle = "#22d3ee";
+  context.lineWidth = 2;
+  context.strokeRect(18, 406, 52, 74);
+  context.fillStyle = "#e5e7eb";
+  context.font = "700 8px Inter, sans-serif";
+  context.textAlign = "center";
+  context.fillText("EXIT", 44, 467);
+  if (player.x + player.width / 2 < 110) {
+    context.font = "700 11px Inter, sans-serif";
+    context.fillText("E  RETURN", 44, 394);
+  }
+}
+
 function draw() {
   context.clearRect(0, 0, WIDTH, HEIGHT);
   if (currentRoom === "projects") {
     drawProjectRoom();
+  } else if (currentRoom !== "hub") {
+    drawStoryRoom(currentRoom);
   } else {
     drawCity();
     drawFloor();
@@ -406,13 +671,59 @@ function saveSession() {
   }
 }
 
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return;
+    const savedRooms = JSON.parse(raw);
+    if (!Array.isArray(savedRooms)) throw new TypeError("Saved room map is not a list.");
+    savedRooms.forEach((roomId) => {
+      if (roomDirectory.some((room) => room.id === roomId)) visitedRooms.add(roomId);
+    });
+  } catch (error) {
+    setStatus("The saved room map could not be read.");
+  }
+}
+
+function renderRoomList() {
+  const list = document.querySelector("#tower-room-list");
+  const completionMessage = document.querySelector("#tower-completion");
+  list.replaceChildren();
+  roomDirectory.forEach((room) => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    const status = document.createElement("span");
+    const isVisited = visitedRooms.has(room.id);
+    item.classList.toggle("is-visited", isVisited);
+    name.textContent = room.title;
+    status.textContent = isVisited ? "VISITED" : "NOT VISITED";
+    item.append(name, status);
+    list.appendChild(item);
+  });
+  completionMessage.hidden = visitedRooms.size < roomDirectory.length;
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify([...visitedRooms]));
+  } catch (error) {
+    setStatus("Visited rooms could not be saved in this browser.");
+  }
+  renderRoomList();
+}
+
+function markVisited(roomId) {
+  visitedRooms.add(roomId);
+  saveProgress();
+}
+
 function restoreSession() {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (saved.version !== 1 || !Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return;
-    if (saved.room === "projects") currentRoom = "projects";
+    if (roomDirectory.some((room) => room.id === saved.room)) currentRoom = saved.room;
     player.x = Math.max(12, Math.min(WIDTH - player.width - 12, saved.x));
     player.y = Math.max(0, Math.min(FLOOR_HEIGHTS[0] - player.height, saved.y));
     player.direction = saved.direction === -1 ? -1 : 1;
@@ -426,9 +737,16 @@ function restoreSession() {
     if (currentRoom === "projects") {
       setPanel(
         "Project Room",
-        "This room displays three projects from my university journey. Select a screen to see its title, image, and video link.",
+        "Find a holographic screen and press E to open its project details.",
         "Explore the holographic project screens."
       );
+    } else if (currentRoom !== "hub") {
+      setPanel(
+        rooms[currentRoom].title,
+        "Find the holographic terminal and press E to read this room's story.",
+        rooms[currentRoom].achievement || "Room terminal"
+      );
+      player.outfit = currentRoom === "clubs" ? "security" : "jacket";
     }
   } catch (error) {
     setStatus("The saved room could not be restored; the tower has opened at the lobby.");
@@ -453,6 +771,13 @@ function nearProjectPortal() {
     && Math.abs(player.y + player.height - FLOOR_HEIGHTS[0]) < 30;
 }
 
+function nearRoomTerminal() {
+  const room = rooms[currentRoom];
+  if (!room) return null;
+  return room.terminals.find((terminal) => Math.abs(player.x + player.width / 2 - terminal.x) < 82
+    && Math.abs(player.y + player.height - FLOOR_HEIGHTS[0]) < 30) || null;
+}
+
 function enterProjects() {
   hubReturn = { x: player.x, y: player.y, direction: player.direction };
   currentRoom = "projects";
@@ -461,17 +786,42 @@ function enterProjects() {
   player.vx = 0;
   player.vy = 0;
   player.grounded = true;
+  player.outfit = "jacket";
+  markVisited("projects");
   saveSession();
   setPanel(
     "Project Room",
-    "This room displays three projects from my university journey. Select a screen to see its title, image, and video link.",
+    "Find a holographic screen and press E to open its project details.",
     "Explore the holographic project screens."
   );
   setStatus("Enter the Projects Room at the Project door.", 0);
   draw();
 }
 
-function leaveProjects() {
+function enterRoom(roomId) {
+  hubReturn = { x: player.x, y: player.y, direction: player.direction };
+  currentRoom = roomId;
+  player.x = 145;
+  player.y = FLOOR_HEIGHTS[0] - player.height;
+  player.vx = 0;
+  player.vy = 0;
+  player.grounded = true;
+  player.outfit = roomId === "clubs" ? "security" : "jacket";
+  markVisited(roomId);
+  saveSession();
+  const room = rooms[roomId];
+  setPanel(
+    room.title,
+    room.terminals.length > 1
+      ? "Use either holographic terminal to read about the clubs."
+      : "Find the holographic terminal and press E to read this room's story.",
+    room.achievement || "Interact with a room terminal."
+  );
+  setStatus(`Welcome to the ${room.title}.`, 0);
+  draw();
+}
+
+function leaveRoom() {
   currentRoom = "hub";
   if (hubReturn) {
     player.x = hubReturn.x;
@@ -481,14 +831,15 @@ function leaveProjects() {
   player.vx = 0;
   player.vy = 0;
   player.grounded = true;
+  player.outfit = "jacket";
   hubReturn = null;
   saveSession();
   setPanel(
     "Lobby corridor",
     "Explore the corridor and use the elevator to reach each floor.",
-    "The Projects Room is open."
+    "Explore the tower rooms."
   );
-  setStatus("You returned to the lobby at the Projects door.", 0);
+  setStatus("You returned to the lobby at the same door.", 0);
   draw();
 }
 
@@ -499,7 +850,7 @@ function update() {
     player.vx = 0;
     player.vy = 0;
     player.grounded = true;
-    updateElevator();
+    if (currentRoom === "hub") updateElevator();
     player.state = "idle";
     return;
   }
@@ -518,12 +869,14 @@ function update() {
   player.x = Math.max(12, Math.min(WIDTH - player.width - 12, player.x));
   player.grounded = false;
 
-  const platforms = FLOOR_PLATFORMS.concat({
-    x: elevator.x,
-    y: elevator.y + 56,
-    width: elevator.width,
-    height: 12
-  });
+  const platforms = currentRoom === "hub"
+    ? FLOOR_PLATFORMS.concat({
+      x: elevator.x,
+      y: elevator.y + 56,
+      width: elevator.width,
+      height: 12
+    })
+    : [FLOOR_PLATFORMS[0]];
   platforms.forEach((platform) => {
     const bottom = player.y + player.height;
     const overlaps = player.x + player.width > platform.x
@@ -539,25 +892,26 @@ function update() {
   player.state = !player.grounded ? "jump" : direction ? "walk" : "idle";
 
   if (elapsed < statusMessageUntil) return;
-  if (currentRoom === "projects") {
-    if (player.x + player.width / 2 < 110 && Math.abs(player.y + player.height - FLOOR_HEIGHTS[0]) < 30) {
-      statusText.textContent = "Press E to return to the hub corridor.";
-    } else if (nearProjectPortal()) {
-      statusText.textContent = "Press E to open the Projects page.";
-    } else if (nearProjectScreen() >= 0) {
-      statusText.textContent = "Press E to inspect this project screen.";
-    } else {
-      statusText.textContent = "Explore the project displays and glowing portal.";
-    }
-  } else if (nearHubDoor()) {
+  if (currentRoom === "hub" && nearHubDoor()) {
     const door = nearHubDoor();
-    statusText.textContent = door.id === "projects"
-      ? "Press E to enter the Projects Room."
-      : `${door.label} is not open yet.`;
-  } else if (isNearElevator()) {
-    statusText.textContent = "Press E to ride the elevator. Use Up or W for the next floor.";
+    const doorTitle = rooms[door.id] ? rooms[door.id].title : "Projects Room";
+    statusText.textContent = `Press E to enter the ${doorTitle}.`;
+  } else if (currentRoom === "hub" && isNearElevator()) {
+    statusText.textContent = "Press E to ride the elevator to the next floor.";
+  } else if (currentRoom === "hub") {
+    statusText.textContent = "Explore the lobby and look for a room door.";
+  } else if (player.x + player.width / 2 < 110) {
+    statusText.textContent = "Press E to return to the hub corridor.";
+  } else if (currentRoom === "projects" && nearProjectPortal()) {
+    statusText.textContent = "Press E to open the Projects page.";
+  } else if (currentRoom === "projects" && nearProjectScreen() >= 0) {
+    statusText.textContent = "Press E to inspect this project screen.";
+  } else if (currentRoom === "projects") {
+    statusText.textContent = "Explore the project displays and glowing portal.";
+  } else if (nearRoomTerminal()) {
+    statusText.textContent = "Press E to interact with this room terminal.";
   } else {
-    statusText.textContent = "Explore the lobby and look for the open Project door.";
+    statusText.textContent = "Explore the room and find its holographic terminal.";
   }
 }
 
@@ -581,31 +935,44 @@ function start() {
 }
 
 function interact() {
-  if (currentRoom === "projects") {
+  if (currentRoom !== "hub") {
     if (player.x + player.width / 2 < 110 && Math.abs(player.y + player.height - FLOOR_HEIGHTS[0]) < 30) {
-      leaveProjects();
+      leaveRoom();
       return;
     }
-    const screenIndex = nearProjectScreen();
-    if (screenIndex >= 0) {
-      const project = projects[screenIndex];
-      setPanel(
-        project.title,
-        `${project.title}. Use the link below to watch its video.`,
-        "Project video",
-        [makeProjectAction(project)]
-      );
-      setStatus(`${project.title} selected.`);
+    if (currentRoom === "projects") {
+      const screenIndex = nearProjectScreen();
+      if (screenIndex >= 0) {
+        const project = projects[screenIndex];
+        setPanel(
+          project.title,
+          `${project.title}. Use the link below to watch its video.`,
+          "Project video",
+          [makeProjectAction(project)]
+        );
+        setStatus(`${project.title} selected.`);
+        return;
+      }
+      if (nearProjectPortal()) {
+        setPanel(
+          "Explore My Projects",
+          "The Projects page has the full project descriptions and screenshots. Use the link below to open it.",
+          "Main Projects page",
+          [makePortalAction()]
+        );
+        setStatus("The project portal is ready.");
+      }
       return;
     }
-    if (nearProjectPortal()) {
+    const terminal = nearRoomTerminal();
+    if (terminal) {
+      const room = rooms[currentRoom];
       setPanel(
-        "Explore My Projects",
-        "The Projects page has the full project descriptions and screenshots. Use the link below to open it.",
-        "Main Projects page",
-        [makePortalAction()]
+        terminal.title || room.title,
+        terminal.story || room.story,
+        terminal.achievement || room.achievement
       );
-      setStatus("The project portal is ready.");
+      setStatus(`${terminal.label} terminal opened.`);
     }
     return;
   }
@@ -613,13 +980,16 @@ function interact() {
   const door = nearHubDoor();
   if (door) {
     if (door.id === "projects") enterProjects();
-    else setStatus(`${door.label} is not open yet.`);
+    else enterRoom(door.id);
     return;
   }
   if (!isNearElevator() || elevator.moving) return;
   elevator.targetFloor = (elevator.floor + 1) % FLOOR_HEIGHTS.length;
   elevator.moving = true;
   player.ridingElevator = true;
+  input.left = false;
+  input.right = false;
+  input.jump = false;
 }
 
 function setKey(code, pressed) {
@@ -646,6 +1016,36 @@ canvas.addEventListener("pointerdown", () => {
 });
 
 startButton.addEventListener("click", start);
+document.querySelector("#reset-progress").addEventListener("click", () => {
+  visitedRooms.clear();
+  try {
+    localStorage.removeItem(PROGRESS_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch (error) {
+    setStatus("Progress was cleared on screen but the browser could not clear saved data.");
+  }
+  currentRoom = "hub";
+  hubReturn = null;
+  player.x = 95;
+  player.y = FLOOR_HEIGHTS[0] - player.height;
+  player.vx = 0;
+  player.vy = 0;
+  player.grounded = true;
+  player.ridingElevator = false;
+  player.outfit = "jacket";
+  elevator.floor = 0;
+  elevator.targetFloor = 0;
+  elevator.y = FLOOR_HEIGHTS[0] - 58;
+  elevator.moving = false;
+  saveProgress();
+  setPanel(
+    "Lobby corridor",
+    "Explore the corridor and use the elevator to reach each floor.",
+    "Visit each room to fill in the tower map."
+  );
+  setStatus("Tower progress reset.", 0);
+  draw();
+});
 window.addEventListener("resize", resizeCanvas);
 window.addEventListener("blur", () => {
   input.left = false;
@@ -653,6 +1053,8 @@ window.addEventListener("blur", () => {
   input.jump = false;
 });
 
+loadProgress();
+renderRoomList();
 restoreSession();
 resizeCanvas();
 draw();
