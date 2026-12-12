@@ -8,10 +8,12 @@ const roomTitle = document.querySelector("#tower-room-title");
 const storyText = document.querySelector("#tower-story");
 const achievementText = document.querySelector("#tower-achievement");
 const actionList = document.querySelector("#tower-actions");
+const touchButtons = Array.from(document.querySelectorAll("[data-control]"));
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const WIDTH = 960;
 const HEIGHT = 540;
+const FIXED_STEP = 1000 / 60;
 const GRAVITY = 0.58;
 const JUMP_SPEED = -12.8;
 const FLOOR_HEIGHTS = [480, 364, 248];
@@ -137,10 +139,13 @@ const PROGRESS_KEY = "ada-tower-visited-v1";
 let active = false;
 let lastFrame = 0;
 let animationFrame = 0;
+let accumulator = 0;
 let elapsed = 0;
 let currentRoom = "hub";
 let hubReturn = null;
 let statusMessageUntil = 0;
+let jumpQueued = false;
+let transitionAlpha = 0;
 const visitedRooms = new Set();
 const rainDrops = Array.from({ length: reducedMotion ? 8 : 72 }, () => ({
   x: Math.random() * WIDTH,
@@ -685,6 +690,13 @@ function draw() {
   }
   drawRain();
   drawAdaTowerPlayer(context, player, elapsed, reducedMotion);
+  if (transitionAlpha > 0) {
+    context.save();
+    context.globalAlpha = transitionAlpha;
+    context.fillStyle = "#05060b";
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+    context.restore();
+  }
 }
 
 function isNearElevator() {
@@ -710,8 +722,12 @@ function updateElevator() {
 }
 
 function setStatus(message, duration = 1800) {
-  statusText.textContent = message;
+  updateStatusText(message);
   statusMessageUntil = elapsed + duration;
+}
+
+function updateStatusText(message) {
+  if (statusText.textContent !== message) statusText.textContent = message;
 }
 
 function setPanel(title, story, achievement, actions = []) {
@@ -720,6 +736,39 @@ function setPanel(title, story, achievement, actions = []) {
   achievementText.textContent = achievement;
   actionList.replaceChildren();
   actions.forEach((action) => actionList.appendChild(action));
+}
+
+function clearInput() {
+  input.left = false;
+  input.right = false;
+  input.jump = false;
+  jumpQueued = false;
+  touchButtons.forEach((button) => button.classList.remove("is-active"));
+}
+
+function beginTransition() {
+  if (!reducedMotion) transitionAlpha = 0.78;
+}
+
+function showRoomPrompt() {
+  if (currentRoom === "projects") {
+    setPanel(
+      "Project Room",
+      "Find a holographic screen and press E to open its project details.",
+      "Explore the holographic project screens."
+    );
+    return;
+  }
+  const room = rooms[currentRoom];
+  if (room) {
+    setPanel(
+      room.title,
+      room.terminals.length > 1
+        ? "Use either holographic terminal to read about the clubs."
+        : "Find the holographic terminal and press E to read this room's story.",
+      room.achievement || "Interact with a room terminal."
+    );
+  }
 }
 
 function makeProjectAction(project) {
@@ -872,6 +921,8 @@ function nearRoomTerminal() {
 }
 
 function enterProjects() {
+  clearInput();
+  beginTransition();
   hubReturn = { x: player.x, y: player.y, direction: player.direction };
   currentRoom = "projects";
   player.x = 225;
@@ -892,6 +943,8 @@ function enterProjects() {
 }
 
 function enterRoom(roomId) {
+  clearInput();
+  beginTransition();
   hubReturn = { x: player.x, y: player.y, direction: player.direction };
   currentRoom = roomId;
   player.x = 145;
@@ -915,6 +968,8 @@ function enterRoom(roomId) {
 }
 
 function leaveRoom() {
+  clearInput();
+  beginTransition();
   currentRoom = "hub";
   if (hubReturn) {
     player.x = hubReturn.x;
@@ -938,6 +993,7 @@ function leaveRoom() {
 
 function update() {
   updateRain();
+  transitionAlpha = Math.max(0, transitionAlpha - 0.065);
   if (player.ridingElevator) {
     player.x = elevator.x + (elevator.width - player.width) / 2;
     player.y = elevator.y + 56 - player.height;
@@ -953,9 +1009,12 @@ function update() {
   const previousBottom = player.y + player.height;
   player.vx = direction * 3.5;
   if (direction) player.direction = direction;
-  if (input.jump && player.grounded) {
-    player.vy = JUMP_SPEED;
-    player.grounded = false;
+  if (jumpQueued) {
+    jumpQueued = false;
+    if (player.grounded) {
+      player.vy = JUMP_SPEED;
+      player.grounded = false;
+    }
   }
   player.vy = Math.min(player.vy + GRAVITY, 14);
   player.x += player.vx;
@@ -989,33 +1048,36 @@ function update() {
   if (currentRoom === "hub" && nearHubDoor()) {
     const door = nearHubDoor();
     const doorTitle = rooms[door.id] ? rooms[door.id].title : "Projects Room";
-    statusText.textContent = `Press E to enter the ${doorTitle}.`;
+    updateStatusText(`Press E to enter the ${doorTitle}.`);
   } else if (currentRoom === "hub" && isNearElevator()) {
-    statusText.textContent = "Press E to ride the elevator to the next floor.";
+    updateStatusText("Press E to ride the elevator to the next floor.");
   } else if (currentRoom === "hub") {
-    statusText.textContent = "Explore the lobby and look for a room door.";
+    updateStatusText("Explore the lobby and look for a room door.");
   } else if (player.x + player.width / 2 < 110) {
-    statusText.textContent = "Press E to return to the hub corridor.";
+    updateStatusText("Press E to return to the hub corridor.");
   } else if (currentRoom === "projects" && nearProjectPortal()) {
-    statusText.textContent = "Press E to open the Projects page.";
+    updateStatusText("Press E to open the Projects page.");
   } else if (currentRoom === "projects" && nearProjectScreen() >= 0) {
-    statusText.textContent = "Press E to inspect this project screen.";
+    updateStatusText("Press E to inspect this project screen.");
   } else if (currentRoom === "projects") {
-    statusText.textContent = "Explore the project displays and glowing portal.";
+    updateStatusText("Explore the project displays and glowing portal.");
   } else if (nearRoomTerminal()) {
-    statusText.textContent = "Press E to interact with this room terminal.";
+    updateStatusText("Press E to interact with this room terminal.");
   } else {
-    statusText.textContent = "Explore the room and find its holographic terminal.";
+    updateStatusText("Explore the room and find its holographic terminal.");
   }
 }
 
 function frame(timestamp) {
   if (!active) return;
-  const delta = Math.min(timestamp - lastFrame, 50);
+  const delta = Math.min(timestamp - lastFrame, 100);
   lastFrame = timestamp;
-  elapsed += delta;
-  const steps = Math.max(1, Math.round(delta / (1000 / 60)));
-  for (let index = 0; index < steps; index += 1) update();
+  accumulator += delta;
+  while (accumulator >= FIXED_STEP) {
+    elapsed += FIXED_STEP;
+    update();
+    accumulator -= FIXED_STEP;
+  }
   draw();
   animationFrame = window.requestAnimationFrame(frame);
 }
@@ -1023,8 +1085,12 @@ function frame(timestamp) {
 function start() {
   active = true;
   startButton.hidden = true;
+  touchButtons.forEach((button) => {
+    button.disabled = false;
+  });
   canvas.focus();
   lastFrame = performance.now();
+  accumulator = 0;
   animationFrame = window.requestAnimationFrame(frame);
 }
 
@@ -1081,20 +1147,30 @@ function interact() {
   elevator.targetFloor = (elevator.floor + 1) % FLOOR_HEIGHTS.length;
   elevator.moving = true;
   player.ridingElevator = true;
-  input.left = false;
-  input.right = false;
-  input.jump = false;
+  clearInput();
 }
 
 function setKey(code, pressed) {
   if (code === "ArrowLeft" || code === "KeyA") input.left = pressed;
   if (code === "ArrowRight" || code === "KeyD") input.right = pressed;
-  if (code === "ArrowUp" || code === "KeyW" || code === "Space") input.jump = pressed;
+  if (code === "ArrowUp" || code === "KeyW" || code === "Space") {
+    if (pressed && !input.jump) jumpQueued = true;
+    input.jump = pressed;
+  }
   if (pressed && (code === "KeyE" || code === "Enter")) interact();
 }
 
 window.addEventListener("keydown", (event) => {
-  if (!active || document.activeElement !== canvas) return;
+  if (!active) return;
+  if (event.code === "Escape") {
+    event.preventDefault();
+    if (actionList.childElementCount > 0) showRoomPrompt();
+    else if (currentRoom !== "hub") leaveRoom();
+    clearInput();
+    canvas.focus();
+    return;
+  }
+  if (document.activeElement !== canvas) return;
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(event.code)) event.preventDefault();
   if (event.repeat && (event.code === "KeyE" || event.code === "Enter")) return;
   setKey(event.code, true);
@@ -1110,7 +1186,43 @@ canvas.addEventListener("pointerdown", () => {
 });
 
 startButton.addEventListener("click", start);
+touchButtons.forEach((button) => {
+  button.addEventListener("pointerdown", (event) => {
+    if (!active) return;
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    button.classList.add("is-active");
+    const control = button.dataset.control;
+    if (control === "left") input.left = true;
+    if (control === "right") input.right = true;
+    if (control === "jump") jumpQueued = true;
+    if (control === "interact") interact();
+  });
+  const releaseControl = (event) => {
+    const control = button.dataset.control;
+    if (control === "left") input.left = false;
+    if (control === "right") input.right = false;
+    button.classList.remove("is-active");
+    if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
+    canvas.focus();
+  };
+  button.addEventListener("pointerup", releaseControl);
+  button.addEventListener("pointercancel", releaseControl);
+  button.addEventListener("click", (event) => {
+    if (!active || event.detail !== 0) return;
+    event.preventDefault();
+    const control = button.dataset.control;
+    if (control === "left") player.x = Math.max(12, player.x - 36);
+    if (control === "right") player.x = Math.min(WIDTH - player.width - 12, player.x + 36);
+    if (control === "jump") jumpQueued = true;
+    if (control === "interact") interact();
+    draw();
+    canvas.focus();
+  });
+});
 document.querySelector("#reset-progress").addEventListener("click", () => {
+  clearInput();
+  beginTransition();
   visitedRooms.clear();
   try {
     localStorage.removeItem(PROGRESS_KEY);
@@ -1142,9 +1254,7 @@ document.querySelector("#reset-progress").addEventListener("click", () => {
 });
 window.addEventListener("resize", resizeCanvas);
 window.addEventListener("blur", () => {
-  input.left = false;
-  input.right = false;
-  input.jump = false;
+  clearInput();
 });
 
 loadProgress();

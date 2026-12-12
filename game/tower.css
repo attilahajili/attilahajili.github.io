@@ -184,6 +184,7 @@ body.tower-page {
   background: rgba(8, 10, 16, 0.78);
   text-align: center;
   backdrop-filter: blur(3px);
+  pointer-events: none;
 }
 
 .tower-start[hidden] { display: none; }
@@ -218,6 +219,8 @@ body.tower-page {
   transform: translateY(-2px);
   box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
 }
+
+.tower-start button { pointer-events: auto; }
 
 .tower-panel {
   min-height: 100%;
@@ -380,6 +383,42 @@ body.tower-page {
   font-size: 0.75rem;
 }
 
+.tower-touch-controls {
+  display: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.tower-touch-controls button {
+  min-height: 3.6rem;
+  padding: 0.5rem;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  border-radius: 0.65rem;
+  background: linear-gradient(145deg, #1a2531, #11151e);
+  color: var(--tower-cyan);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 850;
+  touch-action: none;
+  user-select: none;
+}
+
+.tower-touch-controls button[data-control="interact"] {
+  border-color: rgba(232, 121, 249, 0.65);
+  color: var(--tower-magenta);
+}
+
+.tower-touch-controls button.is-active {
+  transform: translateY(1px);
+  background: rgba(34, 211, 238, 0.2);
+}
+
+.tower-touch-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .tower-shell kbd {
   padding: 0.1rem 0.35rem;
   border: 1px solid var(--tower-line);
@@ -392,6 +431,10 @@ body.tower-page {
 @media (max-width: 800px) {
   .tower-layout { grid-template-columns: 1fr; }
   .tower-heading { align-items: start; flex-direction: column; }
+}
+
+@media (pointer: coarse), (max-width: 800px) {
+  .tower-touch-controls { display: grid; }
 }
 
 @media (max-width: 580px) {
