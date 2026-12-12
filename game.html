@@ -3,124 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="ADA Quest is Atilla Hajili's interactive university journey arcade game." />
-    <meta name="theme-color" content="#0a0b0d" />
-    <title>ADA Quest | Atilla Hajili</title>
-    <link rel="stylesheet" href="game/game.css" />
-    <script src="game/js/draw-characters.js" defer></script>
-    <script src="game/game.js" defer></script>
+    <meta http-equiv="refresh" content="0; url=about.html#game" />
+    <meta name="description" content="ADA Tower is now part of Atilla Hajili's About page." />
+    <title>ADA Tower | Atilla Hajili</title>
+    <link rel="stylesheet" href="game/tower.css" />
   </head>
-  <body>
-    <header class="game-header">
-      <a class="game-brand" href="index.html">Atilla Hajili</a>
-      <nav aria-label="Game and main site links">
-        <a href="index.html">Website</a>
-        <a href="projects.html">Projects</a>
-        <a class="return-link" href="index.html">Back to my website</a>
-      </nav>
-    </header>
-
-    <main class="game-main">
-      <section class="game-layout" aria-label="ADA Quest arcade game">
-        <div class="arena-column">
-          <div class="game-toolbar">
-            <div>
-              <p class="game-kicker" id="chapter-kicker">ADA QUEST</p>
-              <h1 id="chapter-title">The University Journey</h1>
-            </div>
-            <div class="toolbar-actions">
-              <button id="easy-toggle" type="button" aria-pressed="false">Easy: Off</button>
-              <button id="settings-toggle" type="button" aria-expanded="false" aria-controls="audio-settings">Audio Settings</button>
-              <button id="pause-toggle" type="button" aria-pressed="false" disabled>Pause</button>
-              <button id="chapter-log-button" type="button">Chapter Log</button>
-              <button id="reset-button" type="button">Reset</button>
-            </div>
-          </div>
-
-          <section class="audio-settings" id="audio-settings" aria-label="Audio settings" hidden>
-            <label>
-              <span>Music volume <output id="music-volume-value">35%</output></span>
-              <input id="music-volume" type="range" min="0" max="100" value="35" />
-            </label>
-            <label>
-              <span>Sound effects volume <output id="sfx-volume-value">70%</output></span>
-              <input id="sfx-volume" type="range" min="0" max="100" value="70" />
-            </label>
-            <label class="mute-setting">
-              <input id="mute-toggle" type="checkbox" />
-              <span>Mute all audio</span>
-            </label>
-          </section>
-
-          <div class="arena-wrap">
-            <canvas
-              id="quest-canvas"
-              width="960"
-              height="540"
-              tabindex="0"
-              aria-label="ADA Quest fighting game. Use A and D or arrow keys to move, Space to attack, E for special, S or Down to block, and K or double-tap back to dodge."
-            ></canvas>
-
-            <div class="game-overlay" id="game-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
-              <p class="game-kicker" id="overlay-kicker">ADA QUEST</p>
-              <h2 id="overlay-title">Your University Journey</h2>
-              <p id="overlay-text">Fight through seven chapters and learn the story behind the journey.</p>
-              <div class="overlay-actions">
-                <button id="start-button" type="button">Start Chapter 1</button>
-                <button id="chapter-select-button" type="button">Choose Chapter</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="touch-controls" aria-label="Touch controls">
-            <button type="button" data-control="left" aria-label="Move left">←</button>
-            <button type="button" data-control="right" aria-label="Move right">→</button>
-            <button type="button" data-control="run" aria-label="Run">Run</button>
-            <button type="button" data-control="attack" aria-label="Attack">Attack</button>
-            <button type="button" data-control="block" aria-label="Block">Block</button>
-            <button type="button" data-control="special" aria-label="Special">Special</button>
-            <button type="button" data-control="dodge" aria-label="Dodge">Dodge</button>
-          </div>
-
-          <div class="controls-help">
-            <span><kbd>A</kbd>/<kbd>D</kbd> move</span>
-            <span><kbd>Shift</kbd> run</span>
-            <span><kbd>Space</kbd> chain</span>
-            <span><kbd>E</kbd> special</span>
-            <span><kbd>S</kbd> block</span>
-            <span><kbd>K</kbd> dodge</span>
-          </div>
-        </div>
-
-        <aside class="story-panel" aria-live="polite">
-          <p class="game-kicker">CHAPTER STORY</p>
-          <h2 id="story-title">The Beginning</h2>
-          <p class="milestone" id="story-milestone">ADA University admission</p>
-          <div class="story-text" id="story-text"></div>
-          <button class="text-button" id="skip-text-button" type="button">Skip text</button>
-          <div class="story-progress" aria-label="Chapter progress">
-            <span id="story-progress-bar"></span>
-          </div>
-          <p class="achievement" id="achievement-text"></p>
-          <div class="xp-line"><span>XP</span><strong id="xp-value">0</strong></div>
-          <div class="journey-progress" aria-label="Journey progress">
-            <span id="journey-progress-bar"></span>
-          </div>
-        </aside>
+  <body class="tower-page">
+    <main class="tower-main">
+      <section class="tower-shell">
+        <p class="tower-kicker">ADA TOWER</p>
+        <h1>Continue to the About page</h1>
+        <p>The interactive game now lives at the top of my About page.</p>
+        <a class="tower-portal-link" href="about.html#game">Open ADA Tower</a>
       </section>
-
-      <dialog id="chapter-dialog" aria-labelledby="chapter-dialog-title">
-        <form method="dialog">
-          <div class="dialog-heading">
-            <div>
-              <p class="game-kicker">UNLOCKED JOURNEY</p>
-              <h2 id="chapter-dialog-title">Chapter Log</h2>
-            </div>
-            <button type="submit" aria-label="Close chapter log">×</button>
-          </div>
-          <div id="chapter-log" class="chapter-log"></div>
-        </form>
-      </dialog>
     </main>
   </body>
 </html>

@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/animations.css" />
     <link rel="stylesheet" href="css/page.css" />
+    <link rel="stylesheet" href="game/tower.css" />
+    <script type="module" src="game/js/ada-tower.js"></script>
   </head>
   <body class="page-shell">
     <div class="scroll-progress" aria-hidden="true"></div>
@@ -29,7 +31,7 @@
           <a href="index.html" class="nav-link">Home</a>
           <a href="about.html" class="nav-link">About</a>
           <a href="projects.html" class="nav-link">Projects</a>
-          <a href="game.html" class="nav-link">Game</a>
+          <a href="about.html#game" class="nav-link">ADA Tower</a>
           <a href="contact.html" class="nav-link">Contact</a>
           <a href="https://github.com/attilahajili/attilahajili.github.io" class="nav-icon" target="_blank" rel="noreferrer" aria-label="GitHub repository">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.085 1.84 1.237 1.84 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.42-1.305.763-1.605-2.665-.3-5.467-1.333-5.467-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.404 1.02.005 2.04.137 3 .404 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.21 0 1.595-.015 2.88-.015 3.27 0 .315.21.69.825.57C20.565 22.09 24 17.59 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -39,8 +41,70 @@
     </header>
 
     <main class="page-main">
+      <section class="section tower-embed" id="game" aria-labelledby="tower-heading">
+        <div class="container">
+          <div class="tower-shell">
+            <div class="tower-heading">
+              <div>
+                <p class="tower-kicker">ADA UNIVERSITY · NIGHT SHIFT</p>
+                <h1 id="tower-heading">ADA Tower</h1>
+              </div>
+              <p>Walk the lobby, find the elevator, and explore each floor.</p>
+            </div>
+
+            <div class="tower-layout">
+              <div class="tower-stage-column">
+                <div class="tower-stage">
+                  <canvas
+                    id="tower-canvas"
+                    width="960"
+                    height="540"
+                    tabindex="0"
+                    aria-label="ADA Tower exploration game. Start first. Use A and D or the arrow keys to move, W, Up, or Space to jump, E or Enter to interact, and Escape to leave a room or close its details."
+                  ></canvas>
+                  <div class="tower-start">
+                    <p class="tower-kicker">WELCOME TO ADA TOWER</p>
+                    <h2>Explore at your own pace.</h2>
+                    <p>No enemies. No timer. Just a building to explore.</p>
+                    <button id="start-button" type="button">Start exploring</button>
+                  </div>
+                </div>
+                <p class="tower-controls">
+                  <span><kbd>A</kbd>/<kbd>D</kbd> or arrows: move</span>
+                  <span><kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd>: jump</span>
+                  <span><kbd>E</kbd>/<kbd>Enter</kbd>: interact</span>
+                  <span><kbd>Esc</kbd>: leave room or close details</span>
+                </p>
+                <div class="tower-touch-controls" aria-label="Touch controls">
+                  <button type="button" data-control="left" aria-label="Move left" disabled>←</button>
+                  <button type="button" data-control="right" aria-label="Move right" disabled>→</button>
+                  <button type="button" data-control="jump" aria-label="Jump" disabled>JUMP</button>
+                  <button type="button" data-control="interact" aria-label="Enter or interact" disabled>ENTER</button>
+                </div>
+              </div>
+
+              <aside class="tower-panel" aria-live="polite">
+                <p class="tower-kicker">TOWER DIRECTORY</p>
+                <h2 id="tower-room-title">Lobby corridor</h2>
+                <p id="tower-status">Start exploring to move around the lobby.</p>
+                <p id="tower-story">Explore the corridor and use the elevator to reach each floor.</p>
+                <p class="tower-achievement" id="tower-achievement">Interact with room terminals to read each story.</p>
+                <div class="tower-actions" id="tower-actions"></div>
+                <p class="tower-completion" id="tower-completion" hidden>Tower explored.</p>
+                <div class="tower-map">
+                  <h3>Room map</h3>
+                  <ul id="tower-room-list"></ul>
+                  <button id="reset-progress" type="button">Reset progress</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="section">
         <div class="container">
+          <h2 class="tower-story-heading" id="about-story-heading">Read my story without playing</h2>
           <div class="page-intro reveal">
             <p class="eyebrow">About</p>
             <h2>About Me</h2>
@@ -98,15 +162,6 @@
               </div>
             </aside>
           </div>
-
-          <section class="resume-promo reveal" aria-labelledby="resume-promo-title">
-            <div class="resume-promo__copy">
-              <p class="eyebrow">A different way to explore</p>
-              <h2 id="resume-promo-title">Take a walk through my resume</h2>
-              <p>Explore my studies, certificates, and project work in a small arcade game.</p>
-            </div>
-            <a class="btn" href="game.html">Play My Interactive Resume <span class="arrow" aria-hidden="true">→</span></a>
-          </section>
         </div>
       </section>
     </main>
