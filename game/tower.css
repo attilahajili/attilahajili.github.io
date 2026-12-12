@@ -80,11 +80,18 @@ canvas:focus-visible {
 .tower-main { padding: clamp(1.25rem, 3vw, 2.7rem) 0 4rem; }
 
 .tower-shell {
+  position: relative;
+  overflow: hidden;
   padding: clamp(1rem, 2.8vw, 2rem);
   border: 1px solid var(--tower-line);
   border-radius: 1.25rem;
-  background: linear-gradient(145deg, rgba(20, 23, 32, 0.96), rgba(11, 13, 19, 0.98));
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.42), 0 0 45px rgba(34, 211, 238, 0.06);
+  background:
+    linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 121, 249, 0.025) 1px, transparent 1px),
+    radial-gradient(ellipse at 82% 0%, rgba(232, 121, 249, 0.08), transparent 34rem),
+    linear-gradient(145deg, rgba(20, 23, 32, 0.98), rgba(11, 13, 19, 0.99));
+  background-size: 34px 34px, 34px 34px, auto, auto;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.48), 0 0 45px rgba(34, 211, 238, 0.08);
 }
 
 .tower-heading {
@@ -132,7 +139,23 @@ canvas:focus-visible {
   border: 1px solid rgba(34, 211, 238, 0.35);
   border-radius: 0.9rem;
   background: #080a10;
-  box-shadow: inset 0 0 28px rgba(34, 211, 238, 0.07), 0 0 24px rgba(34, 211, 238, 0.07);
+  box-shadow: inset 0 0 36px rgba(34, 211, 238, 0.09), 0 0 28px rgba(34, 211, 238, 0.11);
+}
+
+.tower-stage::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid rgba(232, 121, 249, 0.08);
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(199, 222, 255, 0.018) 4px
+  );
+  content: "";
+  pointer-events: none;
 }
 
 #tower-canvas {
@@ -146,6 +169,7 @@ canvas:focus-visible {
 .tower-start {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -196,6 +220,7 @@ canvas:focus-visible {
   background:
     linear-gradient(145deg, rgba(34, 211, 238, 0.035), transparent 60%),
     var(--tower-panel);
+  box-shadow: inset 0 0 24px rgba(34, 211, 238, 0.025), 0 12px 35px rgba(0, 0, 0, 0.22);
 }
 
 .tower-panel h2 {

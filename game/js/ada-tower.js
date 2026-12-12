@@ -142,6 +142,12 @@ let currentRoom = "hub";
 let hubReturn = null;
 let statusMessageUntil = 0;
 const visitedRooms = new Set();
+const rainDrops = Array.from({ length: reducedMotion ? 8 : 72 }, () => ({
+  x: Math.random() * WIDTH,
+  y: Math.random() * HEIGHT,
+  length: 5 + Math.random() * 9,
+  speed: 2 + Math.random() * 3
+}));
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -160,21 +166,103 @@ function drawCity() {
   context.fillStyle = sky;
   context.fillRect(0, 0, WIDTH, HEIGHT);
 
-  context.fillStyle = "#141827";
-  for (let index = 0; index < 17; index += 1) {
-    const x = index * 64 - 18;
-    const buildingHeight = 95 + ((index * 47) % 115);
-    context.fillRect(x, 245 - buildingHeight, 48, buildingHeight);
-    context.fillStyle = index % 2 ? "rgba(34, 211, 238, 0.42)" : "rgba(232, 121, 249, 0.4)";
-    for (let row = 0; row < Math.floor(buildingHeight / 24); row += 1) {
-      context.fillRect(x + 9, 260 - buildingHeight + row * 24, 4, 8);
-      context.fillRect(x + 29, 260 - buildingHeight + row * 24, 4, 8);
-    }
-    context.fillStyle = "#141827";
-  }
-
+  drawSkylineBand(224, 132, 98, 56, "#111522", 0.004, 0.35);
+  drawSkylineBand(238, 185, 74, 49, "#171b2a", 0.012, 0.54);
   context.fillStyle = "rgba(34, 211, 238, 0.09)";
   context.fillRect(0, 232, WIDTH, 3);
+}
+
+function drawSkylineBand(baseY, heightRange, spacing, width, color, speed, lightOpacity) {
+  const offset = reducedMotion ? 0 : (elapsed * speed) % spacing;
+  for (let index = -1; index < Math.ceil(WIDTH / spacing) + 1; index += 1) {
+    const x = index * spacing - offset;
+    const pattern = (index + 40) * 47;
+    const buildingHeight = 55 + (pattern % heightRange);
+    context.fillStyle = color;
+    context.fillRect(x, baseY - buildingHeight, width, buildingHeight);
+    context.fillStyle = `rgba(34, 211, 238, ${lightOpacity})`;
+    for (let row = 0; row < Math.floor(buildingHeight / 25); row += 1) {
+      if ((index + row) % 3 !== 0) context.fillRect(x + 8, baseY - buildingHeight + 12 + row * 25, 4, 7);
+    }
+    if (index % 4 === 1) {
+      context.fillStyle = "rgba(232, 121, 249, 0.45)";
+      context.fillRect(x + width - 12, baseY - buildingHeight + 22, 4, 12);
+    }
+  }
+}
+
+function drawLobbyWindows() {
+  [42, 350, 658].forEach((windowX, windowIndex) => {
+    const windowY = 236;
+    const windowWidth = 260;
+    const windowHeight = 190;
+    context.save();
+    context.beginPath();
+    context.rect(windowX, windowY, windowWidth, windowHeight);
+    context.clip();
+    const cityGlow = context.createLinearGradient(0, windowY, 0, windowY + windowHeight);
+    cityGlow.addColorStop(0, "#0c1220");
+    cityGlow.addColorStop(1, "#111722");
+    context.fillStyle = cityGlow;
+    context.fillRect(windowX, windowY, windowWidth, windowHeight);
+    const parallax = reducedMotion ? 0 : elapsed * (0.006 + windowIndex * 0.002);
+    for (let index = 0; index < 9; index += 1) {
+      const buildingX = windowX + index * 36 - (parallax % 36);
+      const height = 42 + ((index * 37 + windowIndex * 21) % 100);
+      context.fillStyle = index % 2 ? "#182032" : "#1d1b2b";
+      context.fillRect(buildingX, windowY + windowHeight - height, 31, height);
+      context.fillStyle = index % 2 ? "rgba(34, 211, 238, 0.48)" : "rgba(232, 121, 249, 0.42)";
+      for (let row = 0; row < Math.floor(height / 21); row += 1) {
+        const flicker = reducedMotion ? 0.45 : 0.32 + Math.sin(elapsed / 360 + index + row) * 0.12;
+        context.globalAlpha = flicker;
+        context.fillRect(buildingX + 7, windowY + windowHeight - height + 10 + row * 21, 4, 6);
+      }
+    }
+    context.globalAlpha = 1;
+    context.restore();
+    context.strokeStyle = "rgba(34, 211, 238, 0.28)";
+    context.lineWidth = 3;
+    context.strokeRect(windowX, windowY, windowWidth, windowHeight);
+    context.fillStyle = "rgba(232, 121, 249, 0.11)";
+    context.fillRect(windowX + 8, windowY + windowHeight - 3, windowWidth - 16, 2);
+  });
+}
+
+function drawPuddleReflections(surfaceY) {
+  const offset = reducedMotion ? 0 : (elapsed * 0.025) % 130;
+  for (let index = 0; index < 9; index += 1) {
+    const x = (index * 137 + offset) % (WIDTH + 120) - 60;
+    context.fillStyle = index % 2
+      ? "rgba(232, 121, 249, 0.16)"
+      : "rgba(34, 211, 238, 0.2)";
+    context.fillRect(x, surfaceY + 13 + (index % 3) * 9, 32 + (index % 4) * 13, 2);
+  }
+}
+
+function drawRain() {
+  context.save();
+  context.strokeStyle = "rgba(143, 205, 230, 0.22)";
+  context.lineWidth = 1;
+  rainDrops.forEach((drop) => {
+    context.beginPath();
+    context.moveTo(drop.x, drop.y);
+    context.lineTo(drop.x - 2, drop.y + drop.length);
+    context.stroke();
+  });
+  context.restore();
+}
+
+function updateRain() {
+  if (reducedMotion) return;
+  rainDrops.forEach((drop) => {
+    drop.x -= drop.speed * 0.22;
+    drop.y += drop.speed;
+    if (drop.y > HEIGHT + drop.length) {
+      drop.y = -drop.length;
+      drop.x = Math.random() * WIDTH;
+    }
+    if (drop.x < -5) drop.x = WIDTH + 5;
+  });
 }
 
 function drawFloor() {
@@ -183,6 +271,7 @@ function drawFloor() {
   wall.addColorStop(1, "#20202b");
   context.fillStyle = wall;
   context.fillRect(0, 205, WIDTH, 275);
+  drawLobbyWindows();
 
   context.fillStyle = "#11131b";
   for (let x = 0; x < WIDTH; x += 96) {
@@ -214,6 +303,7 @@ function drawFloor() {
     context.lineTo(x + 34, HEIGHT);
     context.stroke();
   }
+  drawPuddleReflections(480);
 }
 
 function drawElevator() {
@@ -286,6 +376,7 @@ function drawProjectRoom() {
     context.lineTo(x + 35, HEIGHT);
     context.stroke();
   }
+  drawPuddleReflections(FLOOR_HEIGHTS[0]);
 
   projects.forEach((project, index) => {
     const x = 50 + index * 235;
@@ -538,6 +629,7 @@ function drawStoryRoom(roomId) {
   context.fillRect(0, FLOOR_HEIGHTS[0], WIDTH, HEIGHT - FLOOR_HEIGHTS[0]);
   context.fillStyle = "rgba(34, 211, 238, 0.5)";
   context.fillRect(0, FLOOR_HEIGHTS[0], WIDTH, 2);
+  drawPuddleReflections(FLOOR_HEIGHTS[0]);
 
   const room = rooms[roomId];
   room.terminals.forEach((terminal) => {
@@ -591,6 +683,7 @@ function draw() {
     drawDoors();
     drawElevator();
   }
+  drawRain();
   drawAdaTowerPlayer(context, player, elapsed, reducedMotion);
 }
 
@@ -844,6 +937,7 @@ function leaveRoom() {
 }
 
 function update() {
+  updateRain();
   if (player.ridingElevator) {
     player.x = elevator.x + (elevator.width - player.width) / 2;
     player.y = elevator.y + 56 - player.height;
