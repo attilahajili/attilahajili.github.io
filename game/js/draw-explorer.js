@@ -113,7 +113,15 @@ export function drawAdaTowerPlayer(context, player, time, reducedMotion) {
   [-8 + cycle, 8 - cycle].forEach((footX) => {
     context.fillStyle = OUTLINE;
     context.beginPath();
-    context.roundRect(footX - 9, -10, 21, 11, 4);
+    context.moveTo(footX - 5, -10);
+    context.quadraticCurveTo(footX - 9, -10, footX - 9, -6);
+    context.lineTo(footX - 9, -3);
+    context.quadraticCurveTo(footX - 9, 1, footX - 5, 1);
+    context.lineTo(footX + 8, 1);
+    context.quadraticCurveTo(footX + 12, 1, footX + 12, -3);
+    context.lineTo(footX + 12, -6);
+    context.quadraticCurveTo(footX + 12, -10, footX + 8, -10);
+    context.closePath();
     context.fill();
     context.fillStyle = "#d8dee5";
     context.fillRect(footX - 7, -9, 17, 7);

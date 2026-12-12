@@ -1,7 +1,6 @@
 import { drawAdaTowerPlayer } from "./draw-explorer.js";
 
 const canvas = document.querySelector("#tower-canvas");
-const context = canvas.getContext("2d");
 const startButton = document.querySelector("#start-button");
 const statusText = document.querySelector("#tower-status");
 const roomTitle = document.querySelector("#tower-room-title");
@@ -9,6 +8,15 @@ const storyText = document.querySelector("#tower-story");
 const achievementText = document.querySelector("#tower-achievement");
 const actionList = document.querySelector("#tower-actions");
 const touchButtons = Array.from(document.querySelectorAll("[data-control]"));
+
+if (!canvas || !startButton || !statusText || !roomTitle || !storyText || !achievementText || !actionList) {
+  throw new Error("ADA Tower could not find its required About-page elements.");
+}
+
+const context = canvas.getContext("2d");
+if (!context) {
+  throw new Error("ADA Tower could not start Canvas 2D.");
+}
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const WIDTH = 960;
