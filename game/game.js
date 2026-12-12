@@ -21,6 +21,12 @@
   const xpValue = document.querySelector("#xp-value");
   const easyToggle = document.querySelector("#easy-toggle");
   const muteToggle = document.querySelector("#mute-toggle");
+  const settingsToggle = document.querySelector("#settings-toggle");
+  const audioSettings = document.querySelector("#audio-settings");
+  const musicVolume = document.querySelector("#music-volume");
+  const musicVolumeValue = document.querySelector("#music-volume-value");
+  const sfxVolume = document.querySelector("#sfx-volume");
+  const sfxVolumeValue = document.querySelector("#sfx-volume-value");
   const resetButton = document.querySelector("#reset-button");
   const chapterLogButton = document.querySelector("#chapter-log-button");
   const chapterDialog = document.querySelector("#chapter-dialog");
@@ -156,7 +162,9 @@
     completed: [],
     xp: 0,
     easy: false,
-    muted: false
+    muted: false,
+    musicVolume: 35,
+    sfxVolume: 70
   };
 
   function loadSave() {
@@ -171,7 +179,9 @@
         completed: parsed.completed.filter((value) => Number.isInteger(value) && value >= 0 && value < 7),
         xp: Math.max(0, Number(parsed.xp) || 0),
         easy: Boolean(parsed.easy),
-        muted: Boolean(parsed.muted)
+        muted: Boolean(parsed.muted),
+        musicVolume: Math.max(0, Math.min(100, Number(parsed.musicVolume ?? 35))),
+        sfxVolume: Math.max(0, Math.min(100, Number(parsed.sfxVolume ?? 70)))
       };
     } catch (error) {
       console.error("Could not restore ADA Quest progress.", error);
@@ -398,6 +408,7 @@
   function startChapter(index) {
     if (index > save.unlocked) return;
     state.chapter = index;
+    startMusicTheme(index);
     setStoryChapter(index);
     resetFighters();
     state.phase = "intro";
@@ -409,6 +420,7 @@
 
   function showMenu() {
     state.phase = "menu";
+    startMusicTheme(-1);
     overlayKicker.textContent = "ADA QUEST";
     overlayTitle.textContent = "Your University Journey";
     overlayText.textContent = "Fight through seven chapters and learn the story behind the journey.";
@@ -429,6 +441,7 @@
 
   function showChapterComplete() {
     state.phase = "complete";
+    playVictoryJingle();
     const chapter = chapters[state.chapter];
     if (!save.completed.includes(state.chapter)) {
       save.completed.push(state.chapter);
@@ -478,9 +491,33 @@
   }
 
   function toggleMute() {
-    save.muted = !save.muted;
-    muteToggle.textContent = `Sound: ${save.muted ? "Off" : "On"}`;
-    muteToggle.setAttribute("aria-pressed", String(save.muted));
+    save.muted = muteToggle.checked;
+    applyAudioSettings();
+    if (!save.muted && audioReady) startMusicTheme(state.phase === "menu" ? -1 : state.chapter);
+    saveGame();
+  }
+
+  function updateVolumeSetting(kind, value) {
+    const volume = Math.max(0, Math.min(100, Number(value)));
+    if (kind === "music") {
+      save.musicVolume = volume;
+      musicVolumeValue.value = `${volume}%`;
+    } else {
+      save.sfxVolume = volume;
+      sfxVolumeValue.value = `${volume}%`;
+    }
+    if (!audioContext) ensureAudio();
+    applyAudioSettings();
+    if (kind === "music" && volume > 0 && !save.muted && audioReady && !activeTrack) {
+      startMusicTheme(state.phase === "menu" ? -1 : state.chapter);
+    }
+    if (kind === "music" && volume === 0 && activeTrack) {
+      const oldTrack = activeTrack;
+      activeTrack = null;
+      window.clearInterval(oldTrack.timer);
+      oldTrack.gain.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.05);
+      window.setTimeout(() => stopTrack(oldTrack), 700);
+    }
     saveGame();
   }
 
@@ -490,7 +527,16 @@
     } catch (error) {
       console.error("Could not reset ADA Quest progress.", error);
     }
-    save = { version: 2, unlocked: 0, completed: [], xp: 0, easy: save.easy, muted: save.muted };
+    save = {
+      version: 2,
+      unlocked: 0,
+      completed: [],
+      xp: 0,
+      easy: save.easy,
+      muted: save.muted,
+      musicVolume: save.musicVolume,
+      sfxVolume: save.sfxVolume
+    };
     state.losses = 0;
     setStoryChapter(0);
     resetFighters();
@@ -516,21 +562,250 @@
   }
 
   let audioContext = null;
+  let masterGain = null;
+  let musicBus = null;
+  let musicDuck = null;
+  let sfxBus = null;
+  let noiseBuffer = null;
+  let activeTrack = null;
+  let audioReady = false;
+
+  const musicThemes = [
+    { bpm: 112, root: 48, scale: [0, 3, 5, 7, 10], melody: [0, null, 2, null, 4, null, 2, null, 0, null, 3, null, 4, null, 2, null], bass: [0, null, 0, null, 3, null, 3, null, 5, null, 5, null, 3, null, 2, null] },
+    { bpm: 120, root: 50, scale: [0, 2, 4, 7, 9], melody: [0, 2, null, 4, 2, null, 3, null, 4, null, 2, 0, 3, null, 2, null], bass: [0, null, 0, 2, 4, null, 4, null, 5, null, 4, null, 2, null, 0, null] },
+    { bpm: 124, root: 45, scale: [0, 3, 5, 7, 10], melody: [0, null, 3, 4, null, 2, 4, null, 3, null, 0, 2, null, 4, 3, null], bass: [0, null, 0, null, 5, null, 5, 7, 3, null, 3, null, 7, null, 5, null] },
+    { bpm: 126, root: 46, scale: [0, 1, 5, 7, 8], melody: [0, null, 1, null, 4, 3, null, 1, 0, null, 3, null, 4, 1, null, 0], bass: [0, null, 0, 1, 5, null, 5, null, 1, null, 0, null, 5, null, 1, null] },
+    { bpm: 122, root: 48, scale: [0, 2, 3, 7, 10], melody: [0, null, 2, 4, null, 3, 2, null, 4, null, 3, 2, 0, null, 2, null], bass: [0, null, 0, null, 3, null, 3, null, 7, null, 7, null, 5, null, 3, null] },
+    { bpm: 124, root: 45, scale: [0, 2, 5, 7, 9], melody: [0, 2, null, 3, 4, null, 2, null, 4, 3, null, 2, 0, null, 3, null], bass: [0, null, 0, 2, 5, null, 5, null, 7, null, 7, null, 2, null, 0, null] },
+    { bpm: 128, root: 43, scale: [0, 2, 4, 7, 11], melody: [0, null, 2, 4, 6, null, 4, 2, 0, null, 4, 6, 7, null, 6, 4], bass: [0, null, 0, null, 4, null, 4, null, 7, null, 7, null, 11, null, 7, null] },
+    { bpm: 126, root: 48, scale: [0, 4, 5, 7, 11], melody: [0, 2, 4, null, 6, 4, 2, null, 4, 6, 7, null, 6, 4, 2, null], bass: [0, null, 0, 4, 5, null, 5, null, 7, null, 7, 11, 0, null, 7, null] }
+  ];
+
+  function applyAudioSettings() {
+    musicVolume.value = String(save.musicVolume);
+    sfxVolume.value = String(save.sfxVolume);
+    musicVolumeValue.value = `${save.musicVolume}%`;
+    sfxVolumeValue.value = `${save.sfxVolume}%`;
+    muteToggle.checked = save.muted;
+    if (!audioContext) return;
+    const now = audioContext.currentTime;
+    masterGain.gain.setTargetAtTime(save.muted ? 0 : 1, now, 0.025);
+    musicBus.gain.setTargetAtTime(save.musicVolume / 100, now, 0.025);
+    sfxBus.gain.setTargetAtTime(save.sfxVolume / 100, now, 0.025);
+    if (activeTrack) {
+      if (save.muted || save.musicVolume === 0 || state.paused) {
+        window.clearInterval(activeTrack.timer);
+        activeTrack.timer = 0;
+      } else {
+        startTrackScheduler(activeTrack);
+      }
+    }
+  }
 
   function ensureAudio() {
-    if (save.muted) return null;
     if (!audioContext) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
       audioContext = new AudioContextClass();
+      masterGain = audioContext.createGain();
+      musicBus = audioContext.createGain();
+      musicDuck = audioContext.createGain();
+      sfxBus = audioContext.createGain();
+      musicBus.connect(musicDuck);
+      musicDuck.connect(masterGain);
+      sfxBus.connect(masterGain);
+      masterGain.connect(audioContext.destination);
+      noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate, audioContext.sampleRate);
+      const noise = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < noise.length; i += 1) noise[i] = Math.random() * 2 - 1;
+      applyAudioSettings();
     }
-    if (audioContext.state === "suspended") audioContext.resume();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch((error) => console.error("Could not resume audio.", error));
+    }
+    if (!audioReady) {
+      audioReady = true;
+      startMusicTheme(state.phase === "menu" || state.phase === "select" ? -1 : state.chapter);
+    }
     return audioContext;
+  }
+
+  function connectSource(track, source, nodes) {
+    track.sources.add(source);
+    source.onended = () => {
+      track.sources.delete(source);
+      source.disconnect();
+      nodes.forEach((node) => node.disconnect());
+    };
+  }
+
+  function playTone(track, when, frequency, duration, type, volume, destination = track.gain) {
+    if (track.sources.size > 80) return;
+    const oscillator = audioContext.createOscillator();
+    const envelope = audioContext.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, when);
+    envelope.gain.setValueAtTime(0.0001, when);
+    envelope.gain.linearRampToValueAtTime(volume, when + 0.015);
+    envelope.gain.setValueAtTime(volume, Math.max(when + 0.02, when + duration * 0.55));
+    envelope.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    oscillator.connect(envelope);
+    envelope.connect(destination);
+    connectSource(track, oscillator, [envelope]);
+    oscillator.start(when);
+    oscillator.stop(when + duration + 0.02);
+  }
+
+  function playNoise(track, when, duration, volume, filterType, frequency) {
+    if (track.sources.size > 80) return;
+    const source = audioContext.createBufferSource();
+    const filter = audioContext.createBiquadFilter();
+    const envelope = audioContext.createGain();
+    source.buffer = noiseBuffer;
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(frequency, when);
+    envelope.gain.setValueAtTime(volume, when);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    source.connect(filter);
+    filter.connect(envelope);
+    envelope.connect(track.gain);
+    connectSource(track, source, [filter, envelope]);
+    source.start(when);
+    source.stop(when + duration + 0.01);
+  }
+
+  function stopTrack(track) {
+    window.clearInterval(track.timer);
+    track.timer = 0;
+    track.sources.forEach((source) => {
+      try { source.stop(); } catch (error) { /* Already ended. */ }
+    });
+    track.gain.disconnect();
+  }
+
+  function startTrackScheduler(track) {
+    if (!audioContext || track.timer || save.muted || save.musicVolume === 0 || state.paused) return;
+    track.nextNoteTime = Math.max(track.nextNoteTime, audioContext.currentTime + 0.04);
+    const stepDuration = 60 / track.theme.bpm / 2;
+    track.timer = window.setInterval(() => {
+      const scheduleUntil = audioContext.currentTime + 0.12;
+      while (track.nextNoteTime < scheduleUntil) {
+        scheduleTrackStep(track, track.nextNoteTime);
+        track.nextNoteTime += stepDuration;
+      }
+    }, 25);
+  }
+
+  function scheduleTrackStep(track, when) {
+    const theme = track.theme;
+    const step = track.step % 16;
+    const beat = 60 / theme.bpm;
+    const midiToHz = (note) => 440 * (2 ** ((note - 69) / 12));
+    const bassNote = theme.bass[step];
+    if (bassNote !== null) {
+      playTone(track, when, midiToHz(theme.root + bassNote), beat * 0.42, "triangle", 0.12);
+    }
+    const melodyNote = theme.melody[step];
+    if (melodyNote !== null) {
+      const octave = state.chapter === 6 ? 2 : 1;
+      playTone(track, when, midiToHz(theme.root + 12 * octave + theme.scale[melodyNote]), beat * 0.28, "square", 0.035);
+    }
+    if (step % 4 === 0) {
+      const kick = audioContext.createOscillator();
+      const kickGain = audioContext.createGain();
+      kick.type = "sine";
+      kick.frequency.setValueAtTime(125, when);
+      kick.frequency.exponentialRampToValueAtTime(42, when + 0.12);
+      kickGain.gain.setValueAtTime(0.35, when);
+      kickGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.14);
+      kick.connect(kickGain);
+      kickGain.connect(track.gain);
+      connectSource(track, kick, [kickGain]);
+      kick.start(when);
+      kick.stop(when + 0.15);
+    }
+    if (step === 4 || step === 12) playNoise(track, when, 0.18, 0.08, "bandpass", 1900);
+    if (step % 2 === 0) playNoise(track, when, 0.045, 0.025, "highpass", 7500);
+    if (step === 0 || step === 8) {
+      const chord = [0, 3, 7];
+      chord.forEach((interval) => {
+        playTone(track, when, midiToHz(theme.root + 12 + interval), beat * 1.75, "sine", 0.014);
+      });
+    }
+    track.step += 1;
+  }
+
+  function startMusicTheme(chapterIndex) {
+    if (!audioContext || save.muted || save.musicVolume === 0) return;
+    const themeIndex = chapterIndex < 0 ? 0 : Math.min(chapterIndex + 1, musicThemes.length - 1);
+    if (activeTrack && activeTrack.themeIndex === themeIndex) return;
+
+    const theme = musicThemes[themeIndex];
+    const track = {
+      theme,
+      themeIndex,
+      step: 0,
+      nextNoteTime: audioContext.currentTime + 0.06,
+      sources: new Set(),
+      timer: 0,
+      gain: audioContext.createGain()
+    };
+    track.gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    track.gain.connect(musicBus);
+    track.gain.gain.linearRampToValueAtTime(1, audioContext.currentTime + 1);
+    const oldTrack = activeTrack;
+    activeTrack = track;
+
+    startTrackScheduler(track);
+
+    if (oldTrack) {
+      window.clearInterval(oldTrack.timer);
+      const now = audioContext.currentTime;
+      oldTrack.gain.gain.cancelScheduledValues(now);
+      oldTrack.gain.gain.setValueAtTime(oldTrack.gain.gain.value, now);
+      oldTrack.gain.gain.linearRampToValueAtTime(0.0001, now + 1);
+      window.setTimeout(() => stopTrack(oldTrack), 1200);
+    }
+  }
+
+  function duckMusic(duration = 1.1) {
+    if (!audioContext || save.muted) return;
+    const now = audioContext.currentTime;
+    musicDuck.gain.cancelScheduledValues(now);
+    musicDuck.gain.setValueAtTime(musicDuck.gain.value, now);
+    musicDuck.gain.linearRampToValueAtTime(0.7, now + 0.08);
+    musicDuck.gain.setValueAtTime(0.7, now + duration);
+    musicDuck.gain.linearRampToValueAtTime(1, now + duration + 0.25);
+  }
+
+  function playVictoryJingle() {
+    if (!audioContext || save.muted || save.musicVolume === 0) return;
+    const now = audioContext.currentTime + 0.02;
+    const notes = [60, 67, 72, 76];
+    notes.forEach((note, index) => {
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      oscillator.type = "triangle";
+      oscillator.frequency.value = 440 * (2 ** ((note - 69) / 12));
+      const start = now + index * 0.14;
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(save.musicVolume / 100 * 0.12, start + 0.02);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+      oscillator.connect(envelope);
+      envelope.connect(musicBus);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        envelope.disconnect();
+      };
+      oscillator.start(start);
+      oscillator.stop(start + 0.44);
+    });
   }
 
   function playSound(type) {
     const audio = ensureAudio();
-    if (!audio) return;
+    if (!audio || save.muted || save.sfxVolume === 0) return;
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
     const frequencies = {
@@ -544,12 +819,34 @@
     oscillator.type = type === "special" ? "sawtooth" : "square";
     oscillator.frequency.setValueAtTime(frequencies[type] || 220, audio.currentTime);
     gain.gain.setValueAtTime(0.0001, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.08, audio.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(save.sfxVolume / 100 * 0.08, audio.currentTime + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.12);
     oscillator.connect(gain);
-    gain.connect(audio.destination);
+    gain.connect(sfxBus);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      gain.disconnect();
+    };
     oscillator.start();
     oscillator.stop(audio.currentTime + 0.13);
+  }
+
+  function setAudioPaused(paused) {
+    state.paused = paused;
+    if (activeTrack) {
+      window.clearInterval(activeTrack.timer);
+      activeTrack.timer = 0;
+    }
+    if (!audioContext) return;
+    if (paused) {
+      audioContext.suspend().catch((error) => console.error("Could not pause audio.", error));
+    } else {
+      audioContext.resume()
+        .then(() => {
+          if (activeTrack) startTrackScheduler(activeTrack);
+        })
+        .catch((error) => console.error("Could not resume audio.", error));
+    }
   }
 
   function setAttack(type) {
@@ -567,6 +864,7 @@
       player.attackTimer = 28;
       player.state = "special";
       player.stateTimer = 28;
+      duckMusic(1.35);
       playSound("special");
       return;
     }
@@ -638,6 +936,7 @@
       boss.stateTimer = 45;
       boss.aiTimer = 10;
       state.shake = 16;
+      duckMusic(1.4);
     }
   }
 
@@ -1401,10 +1700,14 @@
     touch.block = false;
   });
   document.addEventListener("visibilitychange", () => {
-    state.paused = document.hidden;
+    setAudioPaused(document.hidden || chapterDialog.open);
     state.accumulator = 0;
   });
   window.addEventListener("resize", resizeCanvas);
+  chapterDialog.addEventListener("close", () => {
+    state.accumulator = 0;
+    if (!document.hidden) setAudioPaused(false);
+  });
 
   startButton.addEventListener("click", () => {
     ensureAudio();
@@ -1449,7 +1752,25 @@
   });
 
   easyToggle.addEventListener("click", toggleEasy);
-  muteToggle.addEventListener("click", toggleMute);
+  muteToggle.addEventListener("change", () => {
+    ensureAudio();
+    toggleMute();
+  });
+  settingsToggle.addEventListener("click", () => {
+    ensureAudio();
+    const expanded = settingsToggle.getAttribute("aria-expanded") !== "true";
+    settingsToggle.setAttribute("aria-expanded", String(expanded));
+    audioSettings.hidden = !expanded;
+    playSound("ui");
+  });
+  musicVolume.addEventListener("input", () => {
+    ensureAudio();
+    updateVolumeSetting("music", musicVolume.value);
+  });
+  sfxVolume.addEventListener("input", () => {
+    ensureAudio();
+    updateVolumeSetting("sfx", sfxVolume.value);
+  });
   resetButton.addEventListener("click", resetAllProgress);
   skipTextButton.addEventListener("click", skipStoryText);
   chapterLogButton.addEventListener("click", () => {
@@ -1460,8 +1781,7 @@
 
   easyToggle.textContent = `Easy: ${save.easy ? "On" : "Off"}`;
   easyToggle.setAttribute("aria-pressed", String(save.easy));
-  muteToggle.textContent = `Sound: ${save.muted ? "Off" : "On"}`;
-  muteToggle.setAttribute("aria-pressed", String(save.muted));
+  applyAudioSettings();
 
   resizeCanvas();
   resetFighters();
