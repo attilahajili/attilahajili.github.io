@@ -1,68 +1,91 @@
-# Atilla Hajili | Personal Website
+# Atilla Hajili - Personal Website
 
-This project is Atilla Hajili's personal website for SITE 1101. It introduces Atilla, shares his background and project work, and includes ADA Tower, a small cyberpunk exploration game built around the facts in his portfolio.
+This is Atilla Hajili's personal website for **SITE 1101: Principles of Information Systems, Project 04**. It introduces Atilla, presents his studies and interests, showcases his projects, and provides links to his GitHub profile.
 
-## Purpose
+## Live site
 
-The website introduces Atilla, shares his interests and projects, and links to his GitHub profile. ADA Tower is an optional way to explore the same personal information; the About page keeps its written story available without playing.
+https://attilahajili.github.io
+
+## Repository
+
+https://github.com/attilahajili/attilahajili.github.io
 
 ## Pages
 
-- Home — introductory profile section with a profile photo, personal summary, and calls to view the work or learn more.
-- About — ADA Tower at the top, followed by background, qualifications, and interests.
-- Projects — project showcase with Project 1: Logic Gates, Project 2: Hour of Code, and Project 3: Robotics.
-- Contact — GitHub call-to-action page.
-- `game.html` — redirects visitors to ADA Tower on the About page.
+- **Home** - Personal introduction, profile photo, quick facts, interests, featured project, and links to the rest of the site.
+- **About** - Atilla's background, qualifications, interests, and the ADA Tower interactive game.
+- **Projects** - Project 1: Logic Gates, Project 2: Hour of Code, and Project 3: Robotics.
+- **Contact** - A short contact page linking visitors to Atilla's GitHub profile.
+- **game.html** - Redirects visitors to the ADA Tower section on the About page.
 
-### ADA Tower controls
+## Projects showcased
 
-- Start the game before keyboard input is accepted.
-- A/D or the arrow keys move; W, Up, or Space jumps.
-- E or Enter interacts with doors, room terminals, project displays, and the elevator.
-- Escape leaves a room or closes the current detail panel.
-- Touch controls appear on smaller and touch-enabled screens.
-- Visited-room progress is saved in `localStorage`; the current room and position are saved in `sessionStorage`.
+- [Project 1: Logic Gates](https://youtu.be/3O9nRnOHBXc)
+- [Project 2: Hour of Code](https://youtu.be/XTUiPmBfP1M)
+- [Project 3: Robotics](https://youtu.be/S5ziIh-250M)
+
+## Interactive game
+
+**ADA Tower** is a 2D cyberpunk exploration game embedded at the top of `about.html`. It has a neon building lobby, an elevator, and separate rooms for Atilla's personal story, education, certificates and Code Fest, projects, clubs, and interests.
+
+The player uses A/D or the arrow keys to move, W/Up/Space to jump, and E/Enter to enter doors or interact with terminals and project displays. Escape leaves a room or closes a detail panel. Large touch controls appear on smaller screens. Visited rooms are saved in `localStorage`, while the current room and position are saved in `sessionStorage`.
+
+## Features
+
+- Responsive layout for phones, tablets, and laptops
+- Dark slate palette with cyan and magenta accents
+- Scroll reveals, card motion, count-up effects, and transition animation
+- Navigation bar and footer across the main pages
+- Links to the GitHub repository and GitHub profile
+- Procedural Canvas graphics and ES module JavaScript for ADA Tower
 
 ## Folder structure
 
-- `index.html` — Home page
-- `about.html` — About page
-- `projects.html` — Projects page
-- `contact.html` — Contact page
-- `game.html` — redirect to `about.html#game`
-- `css/` — shared styling files
-  - `base.css` — color variables, resets, and base typography
-  - `layout.css` — page grids and layout helpers
-  - `components.css` — navigation, buttons, cards, footer, and other repeated UI pieces
-  - `animations.css` — reveal effects, hover motion, and entrance animations
-  - `page.css` — page-specific styles
-- `js/` — small JavaScript helpers for navigation and motion
-  - `nav.js`
-  - `animations.js`
-- `images/` — project and profile images
-- `game/` — ADA Tower styles and game modules
-  - `tower.css` — game layout, neon presentation, and responsive controls
-  - `js/ada-tower.js` — Canvas scenes, movement, room interactions, and progress
-  - `js/draw-explorer.js` — procedural blonde character renderer
+```text
+index.html       - Home page
+about.html       - About page and embedded ADA Tower game
+projects.html    - Projects page
+contact.html     - Contact page
+game.html        - Redirect to about.html#game
+css/             - Shared base, layout, component, animation, and page styles
+js/              - Shared navigation and animation JavaScript
+images/          - Profile and project images
+game/            - ADA Tower styles and JavaScript modules
+  tower.css
+  js/ada-tower.js
+  js/draw-explorer.js
+```
 
-## Technologies used
+## Technologies
 
-- HTML for page structure
-- CSS for layout, responsive design, and animation styling
-- JavaScript for mobile navigation, count-up and timeline animations, scroll reveals, and card motion
-- JavaScript ES modules and Canvas 2D for ADA Tower's movement, procedural scenes, and character
-- `localStorage` and `sessionStorage` for room progress and return position
-- Git and GitHub for version control and repository management
-- GitHub Pages for deployment target
+- HTML
+- CSS
+- JavaScript
+- Git
+- GitHub
+- GitHub Pages
+
+## How to run locally
+
+1. Clone the repository:
+
+   ```text
+   git clone https://github.com/attilahajili/attilahajili.github.io.git
+   ```
+
+2. Open the project folder in VS Code.
+3. Install the **Live Server** extension, then open `index.html` and choose **Open with Live Server**.
+
+Do not open `about.html` or `game.html` by double-clicking them under `file://`. ADA Tower uses JavaScript ES modules, so it needs Live Server or GitHub Pages.
 
 ## Deployment
 
-This site is designed to be hosted on GitHub Pages from the repository root and uses relative paths for its local resources. The ADA Tower changes are currently on the local `ada-quest` branch and will not appear on the live site until they are approved, merged, and pushed.
+The site is deployed with GitHub Pages from the `main` branch. Pushes to `main` update the repository and GitHub Pages deployment.
 
-## Still to do
+## Development process
 
-- [ ] Test ADA Tower manually with Live Server, including room changes, project links and Back, saved progress, mobile controls, and reduced motion.
-- [ ] Merge the `ada-quest` branch into `main` only after approval.
-- [ ] Push the approved changes and verify the live GitHub Pages site.
-- [ ] Confirm GitHub Pages is enabled for the repository.
+The website was built step by step with an AI coding agent in VS Code, with Git commits used to record the implementation progress.
 
+## Author
+
+Atilla Hajili
