@@ -3,6 +3,7 @@
 
   const canvas = document.querySelector("#quest-canvas");
   const context = canvas.getContext("2d");
+  const arenaWrap = document.querySelector(".arena-wrap");
   const overlay = document.querySelector("#game-overlay");
   const overlayKicker = document.querySelector("#overlay-kicker");
   const overlayTitle = document.querySelector("#overlay-title");
@@ -38,6 +39,7 @@
   const GROUND = 426;
   const SAVE_KEY = "ada-quest-save-v2";
   const FIXED_STEP = 1000 / 60;
+  const PARTICLE_LIMIT = 140;
 
   const chapters = [
     {
@@ -221,6 +223,9 @@
     projectiles: [],
     damageNumbers: [],
     particles: [],
+    specialEffect: null,
+    specialFlash: 0,
+    specialZoom: 0,
     combo: 0,
     comboTimer: 0,
     attackChain: 0,
@@ -230,6 +235,16 @@
     typingTimer: null,
     chapterCompleteTimer: 0
   };
+  const particlePool = Array.from({ length: PARTICLE_LIMIT }, () => ({
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    life: 0,
+    color: "#22d3ee",
+    size: 3
+  }));
+  const availableParticles = [...particlePool];
 
   const player = {
     x: 150,
@@ -319,7 +334,10 @@
 
     state.projectiles = [];
     state.damageNumbers = [];
-    state.particles = [];
+    clearParticles();
+    state.specialEffect = null;
+    state.specialFlash = 0;
+    state.specialZoom = 0;
     state.hitStop = 0;
     state.shake = 0;
     state.slowTimer = 0;
@@ -831,6 +849,58 @@
     oscillator.stop(audio.currentTime + 0.13);
   }
 
+  function playSpecialCue(kind) {
+    const audio = ensureAudio();
+    if (!audio || save.muted || save.sfxVolume === 0) return;
+    const now = audio.currentTime;
+    const volume = save.sfxVolume / 100;
+    const oscillator = audio.createOscillator();
+    const toneGain = audio.createGain();
+    oscillator.type = kind === "charge" ? "sawtooth" : "sine";
+    if (kind === "charge") {
+      oscillator.frequency.setValueAtTime(130, now);
+      oscillator.frequency.exponentialRampToValueAtTime(680, now + 0.32);
+      toneGain.gain.setValueAtTime(0.0001, now);
+      toneGain.gain.linearRampToValueAtTime(volume * 0.12, now + 0.05);
+      toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+    } else {
+      oscillator.frequency.setValueAtTime(100, now);
+      oscillator.frequency.exponentialRampToValueAtTime(32, now + 0.32);
+      toneGain.gain.setValueAtTime(volume * 0.32, now);
+      toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    }
+    oscillator.connect(toneGain);
+    toneGain.connect(sfxBus);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      toneGain.disconnect();
+    };
+    oscillator.start(now);
+    oscillator.stop(now + 0.4);
+
+    if (kind === "charge" && noiseBuffer) {
+      const noise = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      const noiseGain = audio.createGain();
+      noise.buffer = noiseBuffer;
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(900, now);
+      filter.frequency.exponentialRampToValueAtTime(4600, now + 0.26);
+      noiseGain.gain.setValueAtTime(volume * 0.08, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(sfxBus);
+      noise.onended = () => {
+        noise.disconnect();
+        filter.disconnect();
+        noiseGain.disconnect();
+      };
+      noise.start(now);
+      noise.stop(now + 0.31);
+    }
+  }
+
   function setAudioPaused(paused) {
     state.paused = paused;
     if (activeTrack) {
@@ -864,8 +934,21 @@
       player.attackTimer = 28;
       player.state = "special";
       player.stateTimer = 28;
+      state.specialEffect = {
+        timer: 30,
+        duration: 30,
+        x: player.x + player.width / 2,
+        y: player.y + player.height / 2,
+        direction: player.direction,
+        targetX: boss.x + boss.width / 2,
+        impact: false
+      };
+      state.specialFlash = reducedMotion ? 0 : 7;
+      state.specialZoom = reducedMotion ? 0 : 12;
+      state.hitStop = reducedMotion ? 4 : 9;
+      spawnParticles(player.x + player.width / 2, player.y + player.height / 2, "#22d3ee", reducedMotion ? 3 : 18);
       duckMusic(1.35);
-      playSound("special");
+      playSpecialCue("charge");
       return;
     }
     const chain = state.attackChain % 3;
@@ -925,10 +1008,22 @@
     state.damageNumbers.push({ x: boss.x + boss.width / 2, y: boss.y - 12, text: `-${amount}`, life: 45 });
     state.combo += 1;
     state.comboTimer = 90;
-    state.hitStop = player.attackType === "special" ? 6 : 4;
-    state.shake = player.attackType === "special" ? 12 : 7;
-    playSound("hit");
-    spawnParticles(boss.x + boss.width / 2, boss.y + 45, chapters[state.chapter].accent, 8);
+    const specialHit = player.attackType === "special";
+    state.hitStop = specialHit ? 14 : 4;
+    state.shake = specialHit ? 28 : 7;
+    if (specialHit) {
+      state.specialFlash = reducedMotion ? 0 : 8;
+      if (state.specialEffect) {
+        state.specialEffect.impact = true;
+        state.specialEffect.timer = Math.max(state.specialEffect.timer, 16);
+      }
+      state.damageNumbers[state.damageNumbers.length - 1].size = 32;
+      playSpecialCue("impact");
+      spawnParticles(boss.x + boss.width / 2, boss.y + 45, "#22d3ee", reducedMotion ? 4 : 42);
+    } else {
+      playSound("hit");
+      spawnParticles(boss.x + boss.width / 2, boss.y + 45, chapters[state.chapter].accent, 8);
+    }
 
     if (!boss.phase2 && boss.hp <= boss.maxHp * 0.5) {
       boss.phase2 = true;
@@ -940,19 +1035,27 @@
     }
   }
 
+  function clearParticles() {
+    while (state.particles.length) {
+      availableParticles.push(state.particles.pop());
+    }
+  }
+
   function spawnParticles(x, y, color, count) {
-    if (reducedMotion) return;
-    for (let i = 0; i < count; i += 1) {
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    if (reducedMotion) count = Math.min(count, 4);
+    const allowed = Math.min(count, availableParticles.length, PARTICLE_LIMIT - state.particles.length);
+    for (let i = 0; i < allowed; i += 1) {
+      const angle = (Math.PI * 2 * i) / allowed + Math.random() * 0.4;
       const speed = 2 + Math.random() * 4;
-      state.particles.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 25 + Math.random() * 18,
-        color
-      });
+      const particle = availableParticles.pop();
+      particle.x = x;
+      particle.y = y;
+      particle.vx = Math.cos(angle) * speed;
+      particle.vy = Math.sin(angle) * speed;
+      particle.life = 25 + Math.random() * 18;
+      particle.color = color;
+      particle.size = 2 + Math.random() * 2;
+      state.particles.push(particle);
     }
   }
 
@@ -1157,13 +1260,24 @@
     });
     state.damageNumbers = state.damageNumbers.filter((number) => number.life > 0);
 
-    state.particles.forEach((particle) => {
+    for (let index = state.particles.length - 1; index >= 0; index -= 1) {
+      const particle = state.particles[index];
       particle.x += particle.vx;
       particle.y += particle.vy;
       particle.vy += 0.18;
       particle.life -= 1;
-    });
-    state.particles = state.particles.filter((particle) => particle.life > 0);
+      if (particle.life <= 0) {
+        state.particles.splice(index, 1);
+        availableParticles.push(particle);
+      }
+    }
+
+    if (state.specialEffect) {
+      state.specialEffect.timer -= 1;
+      if (state.specialEffect.timer <= 0) state.specialEffect = null;
+    }
+    if (state.specialFlash > 0) state.specialFlash -= 1;
+    if (state.specialZoom > 0) state.specialZoom -= 1;
   }
 
   function updateFight() {
@@ -1367,6 +1481,19 @@
     const shakeOffset = player.state === "hurt" && !reducedMotion ? Math.sin(player.hurtTimer * 2) * 3 : 0;
     context.translate(shakeOffset, 0);
 
+    if (player.state === "special") {
+      const auraPulse = reducedMotion ? 0 : Math.sin(performance.now() / 35) * 5;
+      context.save();
+      context.shadowBlur = 28;
+      context.shadowColor = "#22d3ee";
+      context.strokeStyle = "rgba(34, 211, 238, 0.75)";
+      context.lineWidth = 4;
+      context.beginPath();
+      context.ellipse(0, -49, 30 + auraPulse, 48 + auraPulse, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    }
+
     context.fillStyle = "rgba(0, 0, 0, 0.38)";
     context.beginPath();
     context.ellipse(0, 3, 28, 7, 0, 0, Math.PI * 2);
@@ -1524,6 +1651,8 @@
 
   function drawHud() {
     const chapter = chapters[state.chapter];
+    const specialReady = player.energy >= 100;
+    arenaWrap.classList.toggle("is-charging", specialReady);
     context.fillStyle = "rgba(10, 11, 13, 0.82)";
     roundedRect(24, 20, 322, 58, 10);
     context.fill();
@@ -1539,9 +1668,25 @@
     drawHealthBar(42, 50, 286, 16, player.hp, 100, "#22d3ee");
     drawHealthBar(WIDTH - 328, 50, 286, 16, boss.hp, boss.maxHp, chapter.accent);
 
-    context.fillStyle = "#9ca3af";
+    context.fillStyle = specialReady ? "#22d3ee" : "#9ca3af";
     context.font = "700 11px Inter, Segoe UI, sans-serif";
     context.fillText(`ENERGY ${player.energy}`, 42, 68);
+    if (specialReady) {
+      if (!reducedMotion) {
+        context.shadowBlur = 14 + (Math.sin(performance.now() / 120) + 1) * 8;
+        context.shadowColor = "#22d3ee";
+      }
+      context.fillStyle = "#22d3ee";
+      context.font = "900 13px Inter, Segoe UI, sans-serif";
+      context.fillText("SPECIAL READY · PRESS E", 42, 94);
+      context.shadowBlur = 0;
+    }
+    if (!reducedMotion) {
+      context.shadowBlur = specialReady ? 14 + (Math.sin(performance.now() / 120) + 1) * 8 : 0;
+      context.shadowColor = "#22d3ee";
+    }
+    drawHealthBar(42, 72, 286, 5, player.energy, 100, "#22d3ee");
+    context.shadowBlur = 0;
 
     if (state.combo > 1) {
       context.fillStyle = "#f5f7fa";
@@ -1583,7 +1728,7 @@
     state.damageNumbers.forEach((number) => {
       context.globalAlpha = Math.min(1, number.life / 20);
       context.fillStyle = "#f5f7fa";
-      context.font = "900 18px Inter, Segoe UI, sans-serif";
+      context.font = `900 ${number.size || 18}px Inter, Segoe UI, sans-serif`;
       context.textAlign = "center";
       context.fillText(number.text, number.x, number.y);
       context.textAlign = "left";
@@ -1600,17 +1745,67 @@
     context.globalAlpha = 1;
   }
 
+  function drawSpecialEffect() {
+    const effect = state.specialEffect;
+    if (!effect) return;
+    const elapsed = effect.duration - effect.timer;
+    const progress = elapsed / effect.duration;
+    const originX = player.x + player.width / 2;
+    const originY = player.y + player.height / 2;
+    const targetX = effect.impact ? boss.x + boss.width / 2 : effect.targetX;
+
+    context.save();
+    context.globalAlpha = Math.max(0, 1 - progress * 0.72);
+    context.strokeStyle = "#22d3ee";
+    context.shadowBlur = reducedMotion ? 0 : 24;
+    context.shadowColor = "#22d3ee";
+    context.lineWidth = effect.impact ? 9 : 5;
+    context.beginPath();
+    context.moveTo(originX, originY);
+    context.lineTo(targetX, originY);
+    context.stroke();
+
+    const radius = effect.impact ? elapsed * 8 : elapsed * 4;
+    context.globalAlpha = Math.max(0, 1 - progress);
+    context.lineWidth = effect.impact ? 5 : 3;
+    context.beginPath();
+    context.arc(targetX, originY, radius, 0, Math.PI * 2);
+    context.stroke();
+
+    if (effect.impact && !reducedMotion) {
+      context.fillStyle = `rgba(34, 211, 238, ${Math.max(0, 0.3 - progress * 0.3)})`;
+      context.beginPath();
+      context.arc(targetX, originY, radius * 0.55, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+  }
+
   function draw() {
     context.save();
     if (state.shake > 0 && !reducedMotion) {
       context.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
     }
+    if (state.specialZoom > 0 && !reducedMotion) {
+      const progress = state.specialZoom / 12;
+      const zoom = 1 + progress * 0.09;
+      const focusX = player.x + player.width / 2;
+      const focusY = player.y + player.height / 2;
+      context.translate(focusX, focusY);
+      context.scale(zoom, zoom);
+      context.translate(-focusX, -focusY);
+    }
     drawBackground();
     drawPlayer();
     drawBoss();
     drawProjectiles();
+    drawSpecialEffect();
     drawEffects();
     drawHud();
+    if (state.specialFlash > 0 && !reducedMotion) {
+      context.fillStyle = `rgba(34, 211, 238, ${Math.min(0.42, state.specialFlash / 22)})`;
+      context.fillRect(0, 0, WIDTH, HEIGHT);
+    }
     context.restore();
   }
 
